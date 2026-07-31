@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# MATLAB generated files and outputs
+*.asv
+*.autosave
+*.m~
+*.mex*
+slprj/
+codegen/
+results/
+output/
+
+# R session and generated outputs
+.Rhistory
+.RData
+.Ruserdata
+Rplots.pdf
+*_checkpoint.RData
+*_prediction*.csv
+
+# Local working image data; published datasets live in data/mat (Git LFS)
+data/source-images/
+data/raw-images/
