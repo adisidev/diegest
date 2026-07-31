@@ -4,6 +4,8 @@
 them. Supported extensions are JPG/JPEG, PNG, TIFF, and BMP, case-insensitively.
 Files are sorted by case-folded relative path with the original relative path as
 a tie-breaker. Relative parent folders define numeric groups in sorted order.
+Byte-identical duplicate files are skipped with a warning, keeping the first
+occurrence in sorted order.
 
 The v7.3 MAT file contains:
 

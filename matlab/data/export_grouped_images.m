@@ -27,6 +27,21 @@ relative_paths = erase(full_paths, source_dir + filesep);
 entries = entries(order);
 relative_paths = relative_paths(order);
 
+% Skip byte-identical duplicate files, keeping the first in sorted order.
+all_sha = strings(numel(entries), 1);
+for i = 1:numel(entries)
+    all_sha(i) = file_sha256(fullfile(entries(i).folder, entries(i).name));
+end
+[~, first_idx] = unique(all_sha, 'stable');
+skipped = setdiff((1:numel(entries)).', first_idx);
+for i = skipped(:).'
+    original = relative_paths(find(all_sha == all_sha(i), 1));
+    fprintf('Skipping %s: byte-identical to %s\n', relative_paths(i), original);
+end
+entries = entries(first_idx);
+relative_paths = relative_paths(first_idx);
+all_sha = all_sha(first_idx);
+
 n = numel(entries);
 image_data = cell(n, 1);
 filenames = strings(n, 1);
@@ -50,7 +65,7 @@ for i = 1:n
         folder = ".";
     end
     folders(i) = folder;
-    sha256(i) = file_sha256(path);
+    sha256(i) = all_sha(i);
 end
 
 group_names = unique(folders, 'sorted');

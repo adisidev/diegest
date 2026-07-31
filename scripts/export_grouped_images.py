@@ -17,6 +17,9 @@ the same ITU-R BT.601 coefficients used by MATLAB rgb2gray with round-half-up.
 JPEG decoding is expected to agree with MATLAB (both use libjpeg-turbo), but
 bitwise parity with a MATLAB-produced file is not asserted.
 
+Byte-identical duplicate files (same SHA-256) are skipped with a warning,
+keeping the first occurrence in sorted order.
+
 Usage:
     python export_grouped_images.py SOURCE_DIR OUTPUT_MAT DATASET_ID
 
@@ -94,15 +97,27 @@ def main():
     paths = [paths[i] for i in order]
     relative = [relative[i] for i in order]
 
+    seen = {}
+    kept_paths, kept_relative = [], []
+    for path, rel in zip(paths, relative):
+        digest = file_sha256(path)
+        if digest in seen:
+            print(f"  skipping {rel}: byte-identical to {seen[digest]}", flush=True)
+            continue
+        seen[digest] = rel
+        kept_paths.append((path, digest))
+        kept_relative.append(rel)
+    paths, relative = kept_paths, kept_relative
+
     n = len(paths)
     image_data = np.empty((n, 1), dtype=object)
     filenames, folders, hashes = [], [], []
-    for i, path in enumerate(paths):
+    for i, (path, digest) in enumerate(paths):
         image_data[i, 0] = to_grayscale_uint8(path)
         filenames.append(path.name)
         parent = str(path.parent.relative_to(source_dir))
         folders.append(parent if parent else ".")
-        hashes.append(file_sha256(path))
+        hashes.append(digest)
         if (i + 1) % 100 == 0 or i + 1 == n:
             print(f"  {i + 1}/{n} images", flush=True)
 
