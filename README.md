@@ -32,9 +32,9 @@ The pipeline has two stages:
 | `matlab/pipeline/` | Dissimilarity pipeline (GP keypoints → SIFT → Procrustes) |
 | `matlab/data/` | Dataset exporter, schema validator, and loader |
 | `R/clustering/` | Bayesian distance microclustering and SALSO summary |
-| `config/` | Dataset manifest and clustering hyperparameters |
+| `config/` | Clustering hyperparameters |
 | `data/mat/` | Nero denarii grayscale datasets (Git LFS) |
-| `scripts/` | Python dataset exporter and package verification |
+| `scripts/` | Python dataset exporter |
 | `paper/` | Manuscript sources and figures |
 
 ## Requirements
@@ -123,12 +123,11 @@ stored via Git LFS, ready to run through the pipeline above:
 Each MAT file (v7.3) contains source-resolution grayscale `uint8` images, die
 group labels, filenames, SHA-256 checksums of the source photographs, and
 dataset metadata. See `data/README.md` for the schema and rights notes. To
-check the datasets against the manifest in `config/datasets.json` (and the
-package structure generally):
+check a dataset's structure and counts:
 
 ```matlab
-addpath('scripts')
-verify_package()
+addpath('matlab/data')
+validate_image_dataset('data/mat/nero_obverse.mat', 1660, 297)
 ```
 
 ## Runtime
