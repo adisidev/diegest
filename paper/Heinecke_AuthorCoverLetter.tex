@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{multicol}
+\usepackage{graphicx}
+
+
+
+
+% Define color palette for professional readability
+\definecolor{natureblue}{RGB}{33, 111, 181}   % Accent blue for headers
+\definecolor{revcolor}{RGB}{80, 80, 80}       % Muted gray for reviewer text
+\definecolor{respcolor}{RGB}{0, 51, 102}      % Deep blue/black for responses
+\definecolor{modcolor}{RGB}{139, 0, 0}        % Dark red for text modifications
+
+% Document styling
+\titleformat{\section}{\large\bfseries\color{natureblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{natureblue}}{\thesubsection}{1em}{}
+\newenvironment{reviewer_comment}{\begin{quote}\itshape\color{revcolor}}{\end{quote}}
+\newenvironment{author_response}{\vspace{0.5em}\noindent\textbf{Response: }\color{respcolor}}{\vspace{1.5em}}
+
+% Helper command to show exact text changes made in the main manuscript
+\newcommand{\manuscripttext}[1]{{\color{modcolor}\textit{#1}}}
+
+\title{\textbf{Cover Letter for Resubmission}}
+\author{\textbf{Manuscript ID:} 45e4e1ba-f867-4ac3-b438-5a848bc7c47c \\ 
+\textbf{Title:} Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics \\
+Journal: \textit{npj Heritage Science}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\noindent
+Dear Editor.
+
+\medskip 
+
+\noindent
+We would like to sincerely thank you and the Reviewers for the valuable feedback and guidance that helped us enormously to increase the readability and quality of our article. We have revised the manuscript to address all concerns, and provide a point-by-point response to the reviewers in the separate \emph{Rebuttal Letter} file. 
+
+
+
+\medskip
+\noindent
+In adherence to the formatting guidelines for \textit{npj Heritage Science} articles:
+\begin{itemize}[noitemsep]
+    \item \textbf{Keywords:} All keywords have been removed.
+    \item \textbf{Abstract:} The abstract has been streamlined to under 150 words.
+    \item \textbf{Structure:} The manuscript layout now follows the four mandatory sections \textit{Introduction}, \textit{Methods}, \textit{Results}, and \textit{Discussion}; 
+    with subheadings restricted entirely to the \textit{Methods} and \textit{Results} sections.
+    \item \textbf{Conclusions:} The standalone conclusion section has been removed and its contents incorporated into the \textit{Discussion} section.
+    \item \textbf{References format:} We switched the entire article to the latex template for nature journals and checked all references.
+\end{itemize}
+
+\noindent
+Regarding the production of figures within the manuscript: all graphical elements, schematics, and analytical plots were created by the authors using MATLAB or R. All images of coins included in the figures are reproduced with the kind permission of the respective collections, auction houses, and photographers,
+detailed in the table on the following page. (Order in figures and subfigures
+is left-to-right, top-to-bottom.) We have provided full documentation of these permissions-including correspondences-in the supplementary file "Coin Image Publication Permissions.". In all relevant figure captions, we have included the appropriate credit lines. In instances where multiple coin images appear in a single figure, they are arranged in a left-to-right, top-to-bottom order. We confirm that all figures and their constituent elements are either original to the authors or are used with explicit, verified permission.
+
+\medskip
+
+\noindent
+Sincerely,
+\medskip
+
+\noindent
+Andreas Heinecke\\
+on behalf of the co-authors.
+
+
+
+\newpage
+
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{coinimagerightstable.png}
+\end{figure}
+
+
+
+\end{document}

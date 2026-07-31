@@ -1,0 +1,24 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+\begin{tabular*}{\textwidth}{@{} c @{}}
+    % Row 1: RIC 53
+    \includegraphics[width=\textwidth]{FigResultRev53final} \\
+    \footnotesize Reverses \textit{RIC} I$^2$ 53 \\[1.5em]
+
+    % Row 2: RIC 55 & 57
+    \begin{tabular}{c c}
+        \includegraphics[width=0.48\textwidth]{FigResultRev55final} & 
+        \includegraphics[width=0.48\textwidth]{FigResultRev57final} \\
+        \footnotesize Reverses \textit{RIC} I$^2$ 55 & \footnotesize Reverses \textit{RIC} I$^2$ 57
+    \end{tabular} \\[1.5em]
+
+    % Row 3: RIC 62
+    \includegraphics[width=\textwidth]{FigResultRev62final} \\
+    \footnotesize Reverses \textit{RIC} I$^2$ 62
+\end{tabular*}
+
+\end{document}

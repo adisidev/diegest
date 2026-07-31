@@ -1,0 +1,29 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+% The following line defines 5 columns that span exactly 1.0\textwidth.
+% The @{\extracolsep{\fill}} command forces equal space between every column.
+% The @{} at the very beginning and very end removes extra margins on the outside.
+\begin{tabular*}{\textwidth}{@{} c @{\extracolsep{\fill}} c
+@{\extracolsep{\fill}} c
+@{\extracolsep{\fill}} c
+@{\extracolsep{\fill}} c @{}}
+    \includegraphics[width=0.15\textwidth]{RevExpl53_210} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl55_074} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl57_031} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl60_101} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl62_033} \\[0.2em]
+    
+    \includegraphics[width=0.15\textwidth]{RevExpl53_347} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl55_011} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl57_102} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl60_228} & 
+    \includegraphics[width=0.15\textwidth]{RevExpl62_201} \\[0.5em]
+    
+    \scriptsize \textit{RIC} I$^2$ 53 & \scriptsize \textit{RIC} I$^2$ 55 & \scriptsize \textit{RIC} I$^2$ 57 & \scriptsize \textit{RIC} I$^2$ 60 & \scriptsize \textit{RIC} I$^2$ 62
+\end{tabular*}
+
+\end{document}

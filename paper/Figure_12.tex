@@ -1,0 +1,21 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+% We use a tabular* to force the width to \textwidth.
+% @{} removes outer margins, @{\extracolsep{\fill}} spreads the columns equally.
+\begin{tabular*}{\textwidth}{@{} c @{\extracolsep{\fill}} c @{}}
+    % Row 1: GP Comparison
+    \includegraphics[width=0.47\textwidth]{53_044_385matchedGP} & 
+    \includegraphics[width=0.47\textwidth]{53_012_109matchedGP} \\
+    \scriptsize GP, same-die. & \scriptsize GP, different-die. \\[1.5em]
+
+    % Row 2: ORB Comparison
+    \includegraphics[width=0.47\textwidth]{53_044_385matchedORBstrongest} & 
+    \includegraphics[width=0.47\textwidth]{53_012_109matchedORBstrongest} \\
+    \scriptsize ORB, same-die. & \scriptsize ORB, different-die.
+\end{tabular*}
+
+\end{document}

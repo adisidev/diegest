@@ -1,0 +1,20 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+% 3 columns total, spanning 1.0\textwidth.
+% @{} removes the start/end margins. 
+% @{\extracolsep{\fill}} distributes space equally between the columns.
+\begin{tabular*}{\textwidth}{@{} c @{\extracolsep{\fill}} c @{\extracolsep{\fill}} c @{}}
+    % Row 1: Images
+    \includegraphics[width=0.31\textwidth]{3a} & 
+    \includegraphics[width=0.31\textwidth]{3b} & 
+    \includegraphics[width=0.31\textwidth]{3c} \\[0.5em]
+    
+    % Row 2: Labels
+    (a)  & (b)  & (c) 
+\end{tabular*}
+
+\end{document}

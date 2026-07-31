@@ -1,0 +1,1326 @@
+%Version 3.1 December 2024
+% See section 11 of the User Manual for version history
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Please do not use \input{...} to include other tex files.       %%
+%% Submit your LaTeX manuscript as one .tex document.              %%
+%%                                                                 %%
+%% All additional figures and files should be attached             %%
+%% separately and not embedded in the \TeX\ document itself.       %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\documentclass[referee,sn-basic]{sn-jnl}% referee option is meant for double line spacing
+
+%%=======================================================%%
+%% to print line numbers in the margin use lineno option %%
+%%=======================================================%%
+
+%%\documentclass[lineno,pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%=========================================================================================%%
+%% the documentclass is set to pdflatex as default. You can delete it if not appropriate.  %%
+%%=========================================================================================%%
+
+%%\documentclass[sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%Note: the following reference styles support Namedate and Numbered referencing. By default the style follows the most common style. To switch between the options you can add or remove Numbered in the optional parenthesis. 
+%%The option is available for: sn-basic.bst, sn-chicago.bst%  
+ 
+%%\documentclass[pdflatex,sn-nature]{sn-jnl}% Style for submissions to Nature Portfolio journals
+%%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[pdflatex,sn-mathphys-num, iicol]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}% Math and Physical Sciences Author Year Reference Style
+%%\documentclass[pdflatex,sn-aps]{sn-jnl}% American Physical Society (APS) Reference Style
+%%\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}% Vancouver Numbered Reference Style
+%%\documentclass[pdflatex,sn-vancouver-ay]{sn-jnl}% Vancouver Author Year Reference Style
+%%\documentclass[pdflatex,sn-apa]{sn-jnl}% APA Reference Style
+%%\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style
+
+%%%% Standard Packages
+%%<additional latex packages if required can be included here>
+
+\newcommand{\ra}[1]{\renewcommand{\arraystretch}{#1}}
+\newcommand{\rulesep}{\unskip\ \vrule\ }
+\usepackage[T1]{fontenc}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{makecell}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+%%%%
+\usepackage{subcaption,bm}
+\DeclareMathOperator*{\argmax}{argmax} 
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bxi}{\boldsymbol\xi}
+\newcommand{\D}{\mathbf{D}}
+\newcommand{\R}{\mathbb R}
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published 
+%%%%  by Springer Nature. The guidance has been prepared in partnership with 
+%%%%  production teams to conform to Springer Nature technical requirements. 
+%%%%  Editorial and presentation requirements differ among journal portfolios and 
+%%%%  research disciplines. You may find sections in this template are irrelevant 
+%%%%  to your work and are empowered to omit any such section if allowed by the 
+%%%%  journal you intend to submit to. The submission guidelines and policies 
+%%%%  of the journal take precedence. A detailed User Manual is available in the 
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+\raggedbottom
+%% \unnumbered% uncomment this for unnumbered level heads
+
+\begin{document}
+
+\title[Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics]{Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg} 
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+%%=============================================================%%
+
+\author*[1]{\fnm{Andreas} \sur{Heinecke}}\email{andreas.heinecke@newcastle.edu.au}
+
+\author*[2]{\fnm{Emanuel} \sur{Mayer}}\email{emanuel.mayer@nus.edu.sg}
+%\equalcont{These authors contributed equally to this work.}
+
+\author[3]{\fnm{Abhinav} \sur{Natarajan}}\email{abhinav.natarajan@maths.ox.ac.uk}
+%\equalcont{These authors contributed equally to this work.}
+
+\author[4]{\fnm{Adi} \sur{Singhania}}\email{adisinghania@outlook.com}
+%\equalcont{These authors contributed equally to this work.}
+
+\affil*[1]{\orgdiv{School of Computer and Information Sciences}, \orgname{University of Newcastle}, \orgaddress{\street{University Drive}, \city{Callaghan}, \postcode{2308}, \state{NSW}, \country{Australia}}}
+
+\affil[2]{\orgdiv{Department of History}, \orgname{National University of Singapore}, \orgaddress{\street{11 Arts Link}, \city{Singapore}, \postcode{117573}, \country{Singapore}}}
+
+
+\affil[3]{\orgdiv{Mathematical Institute}, \orgname{University of Oxford}, \orgaddress{\street{Radcliffe Observatory Quarter, Woodstock Road}, \city{Oxford}, \postcode{OX2 6GG}, \state{Oxfordshire}, \country{United Kingdom}}}
+
+
+\affil[4]{\orgdiv{Science Division}, \orgname{Yale-NUS College}, \orgaddress{\street{16 College Avenue West}, \city{Singapore}, \postcode{138527}, \country{Singapore}}}
+
+
+
+
+%%==================================%%
+%% Abstract                         %%
+%%==================================%%
+
+\abstract{
+Die analysis is an essential numismatic method and an important tool of ancient economic history. 
+Yet, manual die studies are too labor-intensive to comprehensively study large coinages. 
+We propose an unsupervised computational framework that reduces the required time investment by orders of magnitude.
+To cluster poorly preserved and imbalanced coin data, involving an unknown and large number of highly similar dies, our method derives dissimilarities between coin faces using specially devised Gaussian process-based keypoint features within a Bayesian distance clustering framework.
+We demonstrate the efficacy of our method on a semantically demanding collection of 1,135 Roman silver coins struck between 64--66~C.E., many of which exhibit substantial wear and poor preservation. 
+Our framework remains robust under such conditions, indicating its suitability for real-world historical datasets where preservation quality and complexity limit the applicability of neural-network-based approaches.
+}
+
+%Recent neural-network-based approaches have shown promising results on well-curated and comparatively homogeneous datasets. However, in our experiments, when applied to a challenging collection such as the present one, they do not recover semantically meaningful clustering structures. 
+
+\keywords{  }
+
+
+
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+Ancient coins were minted from hand-engraved dies. With very few exceptions, the dies themselves are lost, but their impressions survive on the coins that were struck by them. When working with a sufficiently large sample, it is possible to determine through visual analysis how many individual dies were used to strike a chronologically discreet series of coins. This, in turn, allows for estimating the output of the mint that produced them – often on an annual basis, as in the case of dated Roman coins \cite{esty2011geometric}. In theory, this could provide ancient historians with much needed statistical data on an important component of the money supply and the fiscal regime of ancient states \cite{de1995calculating}. Yet in practice, die studies are too labor-intensive to systematically tackle the coinages of large polities such as the Roman Empire, which often commissioned hundreds of dies in a single year to mint millions of coins of exactly the same design.
+
+
+
+Die studies are immensely time-consuming because the fine-grained class structure requires an enormous number of pairwise comparisons between the coins in each sample, first for the front faces (obverses) and then for the back faces (reverses). Ideally, every obverse is at least once compared to every other obverse, and every reverse to every other reverse. The number of required comparisons for a sample of $N$ images is thus at least $N(N-1)/2$. For instance, a study of 150 obverses would require more than ten thousand visual comparisons, whereas a study of 1,500 obverses would already require more than 1.1 million comparisons. This quadratic growth in the number of comparisons makes manual die studies of substantial size unfeasible. Aargaard and M\"{a}rcher~\cite{aagaard2015microscope} consider analyzing 1,000 coins a year’s worth of work, even with the help of a microscope drawing tube. Van Alfen~\cite{vanAlfen} estimates that a die study of the 60,000 available 5th century  Athenian ``owl'' tetradrachms would consume a lifetime.
+
+
+
+This enormous time investment is compounded by the difficulties posed by the material itself. Two coins struck from the same die often come in radically different states of preservation (Fig.~\ref{Fig:1a},\ref{Fig:1b}). Die deterioration during the striking process also affects the coin image (Fig.~\ref{Fig:1c}). Finally, dies made by the same engraver were often so similar that the coins struck by them are hard to tell apart (Fig.~\ref{Fig:1d}). These difficulties have discouraged many ancient historians and archaeologists from conducting die studies. As pointed out by de Callata\"{y}~\cite{de2011quantifying}, it constitutes a considerable career risk to embark on an immensely time-consuming numismatic project that may only result in a useful dataset but not yield a historically exciting result.
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{figure}[!t]
+\centering
+\subcaptionbox{Die 1\label{Fig:1a}}{\includegraphics[width=0.23\textwidth]{fig1a}}
+\subcaptionbox{Die 1\label{Fig:1b}}{\includegraphics[width=0.23\textwidth]{fig1b}}
+\subcaptionbox{Die 1\label{Fig:1c}}{\includegraphics[width=0.23\textwidth]{fig1c}}
+\subcaptionbox{Die 2\label{Fig:1d}}{\includegraphics[width=0.23\textwidth]{fig1d}}
+\caption{Variability and similarity in four Neronian denarii of the same obverse type struck from two different dies: Compared to (a), the coin shown in (b) is badly worn. The legend lettering in (c) is less clearly defined because of die deterioration; the horizontal artefact between the forehead and the letter A in Augustus - also seen in (b) - is the result of a die break. Die 2 is very similar to Die 1, but differs in the arrangement of individual locks and the position of the fillet vis-\`{a}-vis the lettering of the legend. Both dies were probably engraved by the same artisan.}
+\label{Fig:DifferentOrSame}
+\end{figure}
+
+
+%\emph{Related Work:} 
+The goal of automating die studies has been advocated for some time \cite{howgego2005}. The American Numismatic Society has taken a pioneering role and developed a Computer Aided Die Study (CADS) software \cite{vanAlfen,taylor2020computer}. In contrast to the model presented here, CADS had been intended to provide a visual pre-sorting tool for semi-manual hierarchical clustering of digital images and does not explicitly partition a sample according to dies %(see Sec.~\ref{subsec:CADS} for details on differences between our approach and CADS). 
+Cornet et al.~\cite{Faucher2024automatic} combined CADS with a general-purpose, graph-based clustering algorithm and evaluated its performance as an automatic die-clustering method on the Paphos and Tanis datasets of well-preserved Greek coins \cite{Faucher2017_tresorPaphos,Faucher2017_tresorTanis}. They further enhanced the approach by providing the graph-based clustering algorithm with pairwise image matching scores derived from a general-purpose deep neural network, successfully clustering Paphos and a curated subset of coins from Tanis. 
+Due to the limited availability of numismatic training data, the neural network in~\cite{Faucher2024automatic} was used with weights pretrained on general computer vision datasets outside the domain of numismatics. While this approach successfully clusters the Greek coinage datasets of Paphos and Tanis, we show in Sec.~\ref{sec:comparison_Faucher} that it fails on semantically more challenging and less well-preserved datasets, such as the Roman denarii dataset considered in this study.
+To the best of our knowledge, existing unsupervised approaches to die-clustering of coins have thus far been demonstrated only on curated datasets of relatively well-preserved coins and do not extend to end-to-end clustering in the presence of semantically challenging and poorly preserved specimens. Unsupervised methods face complex images, exhibiting cross-class visual discrepancies and intra-class affinities that are much lower than in most natural image clustering tasks. In the absence of ground-truth labels, positive cluster pairs have to be identified purely based on visual transformations without information on visual discrepancy within classes or affinity across classes. The lack of guiding high-level knowledge about the global solution also implies that different, undesired clustering solutions, say by preservation state, can make sense of the input data. 
+
+The difficulty of computer assisted die studies is further underlined by Horache et al.~\cite{horache2021riedones3d}, who consider supervised deep representation clustering~\cite{Choy2019FCGF} for 3D-scans of a hoard find of Celtic coinage. The challenges of creating such a high-quality dataset first lie in the access to the coinage for scanning. Corpora of coins from non-hoard-finds that are of historical interest are, usually, not available in a single place. For instance, Tolksdorf et al.~\cite{Tolksdorf2017_37coins} can only assemble a dataset of 37 specimen of Roman imperial coinage from different archaeological sites for 3D-scanning, in order to address questions of movements of Roman legions. 
+Second, and more importantly, the supervised training approach requires an intense time investment to manually label a sufficiently large number of training examples. Finally, while 3D-scans are able to improve the quality of the input data with respect to corrosion, and can factor out the problem of uneven lighting during image acquisition, details lost through wear deterioration, such as in Fig.~\ref{Fig:1a} versus~\ref{Fig:1b}, cannot be recovered (see Sec.~\ref{sec:comparison} for further details on quantitative and conceptual differences of \cite{horache2021riedones3d} to our approach).
+
+
+
+%\emph{Contributions:} 
+In this article we propose a computational method to separate unlabelled target images of ancient coins by the dies from which they were struck. 
+The dies correspond to the unknown semantic classes, which have to be predicted along with their total number in an unsupervised manner. %This is achieved through a clustering algorithm on the basis of intra-class similarities and cross-class differences between the images. 
+The unsupervised workflow we propose has the potential to reduce the number of required visual comparisons in die studies by several orders of magnitude, and, in many cases, to collapse what used to be the work of months or even years into the space of just a few days to weeks.
+We demonstrate our method on denarii struck between 64-66~C.E., immediately after the Roman emperor Nero had reduced both the weight and, for denarii, the precious metal content of Rome’s gold and silver coinage. Nero’s so-called ``post-reform'' denarii are particularly salient for discussing issues of quantification. Since Mommsen~\cite{mommsen1860geschichte} theorized in 1860 that Nero’s debasement was motivated by fiscal difficulties and an attempt to harmonize the value of the denarius with eastern silver currencies, there has been a lively debate about the role of bullion coinage and of minting for meeting Rome’s fiscal needs. So far, this question has been addressed without meaningful estimates of how many coins Nero minted, which is, however, crucial for historically sound conclusions. A comprehensive historical and numismatic analysis of this material will be presented in a die study of Nero's entire bullion coinage in the relevant specialist literature.
+
+The challenges when attempting an automated unsupervised clustering method for die analysis stem from various sources: semantic classes (corresponding to dies) are unknown, fine-grained, and of imbalanced sizes (usually in the range of 1-30); labeled reference data are unavailable; and derivation of discriminative features capable of promoting sufficient cluster compactness and separation is demanding due to the intricate nature of the target images, where variability for coins struck from the same die is high, as is similarity between coins struck from different dies. Finally, image acquisition characteristics and image qualities vary.  
+The method proposed in this article is tailored to tackle these challenges through an unsupervised workflow, comprising of
+\begin{itemize}
+    \item specifically devised keypoint feature extraction via a Gaussian process, and 
+    \item Bayesian distance microclustering based on pairwise dissimilarities derived from the extracted features.
+\end{itemize}
+The Gaussian process based keypoint extraction we introduce for feature detection is customized for die analysis, which differs in several aspects from other computer vision tasks, such as object recognition or tracking, for which Difference-of-Gaussian based methods have been developed.
+Our uncertainty based construction, and the subsequent matching of the keypoints between image pairs, is inspired by the work of \cite{gao2019gaussian1}, who consider Gaussian process landmarking on manifolds for analysis and comparison of three-dimensional anatomical shapes in evolutionary biology \cite{gao2019gaussian2}.
+We utilize the pairwise dissimilarities calculated from the Gaussian process based features for Bayesian distance based microclustering \cite{natarajan2021repulsion}. In the Bayesian framework, the number of dies used to strike the sample, a key unknown, is an object of inference, to be predicted in conjunction with the die labels. 
+Its probabilistic foundation distinguishes it from other distance-based clustering algorithms, such as hierarchical clustering employed by CADS, the graph-based clustering of~\cite{horache2021riedones3d}, or partitional approaches like $k$-means. The use of a microclustering prior addresses the fact that in ancient numismatics the frequency of surviving coins per die is generally  small, which results in relatively small class sizes even for large samples. A repulsion component in the prior further promotes separation of coins from similar dies (in a sense, \emph{close-by} clusters) that contribute to intra-class distances being of comparable sizes as adjacent cross-class distances.
+
+
+
+
+
+
+
+
+
+
+
+\section{Methods}\label{sec2}
+
+
+In this section we present the details of our method to automatically cluster images of ancient coins according to the dies from which they were struck. 
+The basis for cluster label assignments -- representing the die predictions -- is the definition of a dissimilarity measure for image pairs. These dissimilarities may be thought of as distances between images. Despite the intricate and challenging class structure, the scalar dissimilarity measure has to enable discrimination by assigning a larger distance between coin faces struck from different dies than from the same die. The goal of the subsequent clustering step is to assign the same labels to image pairs with low dissimilarity. However, the nature of the input data for die studies in ancient numismatics presents several challenges that make off-the-shelf computer vision tools and clustering techniques not ideally suited for dissimilarity and label assignments, and required customized solutions.
+
+To begin, determining distances that distinguish same-die from different-die image pairs requires a compact data representation of the images under study. In mathematical spaces of dimensions as large as the number of pixels in a digital coin image, there is little discrimination in Euclidean distances  -- all images are far apart. The resulting general problem of featurization of the coin images is analogous to the practice of visual die analysis. Instead of pixel-wise comparisons, we compare images on the basis of keypoints, delineating salient features such as letters, locks, the shape of an eye, or the profile of a nose.
+
+A significant challenge for predicting classes, i.e., dies, correctly is posed by the deterioration of dies during the minting process and the vastly differing preservation grades of the coins under study, in conjunction with the relative similarity between dies. In particular, badly preserved coin faces struck from different dies by the same engraver are difficult to label correctly (Fig.~\ref{Fig:SimilarDies}). 
+This problem is addressed through a specifically devised keypoint extraction algorithm. The distances that we define on the the basis of custom-built keypoints -- more precisely, of their relative spatial positions and correspondences -- overall succeed in distinguishing same-die and different-die pairs of coins. The challenge of small distance values between images belonging to similar -- but distinct --  dies is addressed through the inclusion of both a cohesion and a repulsion component in the likelihood of the subsequent Bayesian clustering.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.23\textwidth]{SimilarDies55_124}
+\includegraphics[width=0.23\textwidth]{SimilarDies57_030}
+%\rulesep
+%\subcaptionbox{}{
+\includegraphics[width=0.23\textwidth]{SimilarDies55_061}
+\includegraphics[width=0.23\textwidth]{SimilarDies55_080}
+\caption{Cross-class similarity: Obverses struck from four different dies, apparently engraved by two different artisans. The coin pairs in the top and bottom row share many minute and characteristic details such as the arrangement of the fillet of the laurel wreath. However, subtle differences in the arrangement of individual locks and letters identify them as struck from different dies. Poor preservation adds additional difficulty to die identification.}
+\label{Fig:SimilarDies}
+\end{figure}
+
+
+In addition to the fine-grained class structure, with subtle differences between classes, a problem is posed by the fact that the number of dies used to strike the sample is unknown. The Bayesian paradigm addresses this by considering the number of clusters as a parameter to be inferred from the dissimilarities. Most numismatic samples from antiquity require microclustering. 
+The microclustering assumption states that cluster sizes grow only sublinear with the total number of data points.
+%This property is crucial for die studies of numismatic samples from antiquity. 
+Due to the low frequencies of surviving coins per die, cluster sizes are exceedingly small by the standards of most clustering applications -- with rare exceptions of particularly large hoard finds mostly containing newly minted coins of the same numismatic type. Finally, cluster sizes are rather imbalanced, with many singleton clusters and ranging to clusters of several tens of images.
+
+In summary, the challenges posed by the numismatic data are addressed in the following automated workflow:
+\begin{itemize}
+    \item[(o)] Pre-processing,
+    \item[(i)] Gaussian process keypoint extraction,
+    \item[(ii)] Pairwise dissimilarity calculation,
+    \item[(iii)] Bayesian distance microclustering.
+\end{itemize}
+
+
+
+
+
+
+
+The main purpose of the pre-processing step~(o) is to reduce noise, which is either introduced during image acquisition, for instance due to low illumination, or stemming from irregularities in the field, i.e., the background area of a coin image without design or lettering. Noise-reduction is achieved through a slight ``cartoonification'' of the images (Fig.~\ref{Fig:preprocessing}).
+After converting all images to grey-scale and resizing to uniform height, total-variation regularization \cite{rudin1992nonlinear} is applied to each image, followed by contrast limited adaptive histogram equalization \cite{pizer1987adaptive} to enhance contrast and definition. Potential artefacts introduced during this enhancement are reduced through a second total-variation regularization. While preprocessing is performed to ensure the highest possible data quality, it is a non-critical component of the overall pipeline, which is designed to be robust to varying input conditions (see App.~\ref{App} for further details).
+
+
+
+
+In step (i), outlined in further detail in Sec.~\ref{subsec:GP}, th same number of keypoints are extracted for each coin face via a Gaussian process (GP). The standard regression application of a GP is to learn an unknown function from its values at given sample locations, at the same time providing uncertainties for function-value predictions away from the sample locations. By contrast, we use the covariance of a GP to iteratively choose for a known function -- the pre-processed coin image -- sample locations that, at every step of the iteration, have maximal uncertainty when modelling the function from the previously chosen sample locations via the GP -- i.e., for which querying the corresponding function value results in the largest possible information gain \cite{rasmussen2006gaussian,cohn1996active,liang2015landmarking}. To incorporate relevant information about the function beyond its values at previously chosen locations into the covariance structure describing the uncertainties, we use edge-relief information of the coin image to derive a data-driven covariance kernel. This ``re-weighting'' of a standard kernel with information of the function of interest is inspired by Gao et al.~\cite{gao2019gaussian2,gao2019gaussian1}, who use this method of uncertainty sampling of GP-active-learning to chose landmarks on three-dimensional surfaces of fossil molars from curvature information. From a different point of view, our method can also be described as iteratively choosing keypoint locations based on a matrix containing relief edge information of the coin image (Fig.~\ref{Fig:LMprior}): Its convolution with a squared exponential kernel function results in a ``blurring'' that combines at each pixel position information from its neighbourhood, and corresponds to the prior covariances of the re-weighted GP uncertainties before choosing any sample locations. At each step of the iteration we then choose the location of maximal uncertainty, after which the uncertainty is locally shrunk towards zero in accordance with the information gained from the new sample. The updated matrix represents the posterior covariance structure of the re-weighted GP after choosing an additional keypoint, and the procedure is repeated (Fig.~\ref{Fig:5c}--\ref{Fig:5e}).
+
+In steps (ii) and (iii), further detailed in Secs.~\ref{subsec:DistAndCluster} and \ref{subsec:Microclustering}, distances between images are calculated on the basis of corresponding GP-keypoints that are matched using local gradient information and relative global positions. Dissimilarities between images are defined using the number of matching keypoints and the overall correspondence of their relative positions. Clustering is then based on the dissimilarity scores via a chaperones algorithm implementation of the Bayesian distance microclustering model of \cite{natarajan2021repulsion}. %An advantage of this strategy is that the number of dies in the sample can be inferred from the data. 
+Expert domain knowledge can be used to inform prior hyper-parameters. It is possible to include an expected mean and variance for the die frequencies, providing some amount of prior information on the total number of classes and range of class sizes. This can be helpful when it is clear from the outset that the number of singleton dies will be very high (e.g., due to a small sample size), or that the sample is suspected to contain a large number of coins from the same die (e.g., for certain hoard-finds). 
+ 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Data collection and description}\label{Sec:Data}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+Millions of coin images classified by numismatic type are available online, most importantly through CoinArchivesPro~\cite{CoinArchivesPro}, a sub\-scrip\-tion-\-based website catering to coin collectors, coin dealers, and numismatists that archives all individual coins from most major coin auction catalogues since 1996. The coin holdings of many public collections are accessible through online databases such as Online Coins of the Roman Empire (OCRE~\cite{ocre}). Numismatic paper publications, on the other hand, are particularly important for studying significant hoard finds, but are only available through specialist research libraries, and often only come with halftone photographs. Online databases archive coins according to the classification systems of academic catalogues such as Roman Imperial Coinage (\emph{RIC}~\cite{sutherland2018roman}).
+%\citep{RIC.all} Of course you can link all 13 volumes  which come in a first and second edition)}. 
+This allows for building a research sample quickly,
+even though the results of any search must be checked for occasional mis-classifications. 
+Auction catalogues contain by far the largest collection of ancient coinage, but a significant number of individual coins were offered up for auction more than once, and re-published with new photographs (Fig.~\ref{Fig:Identicals}). Consequently, any extensive collection effort will yield duplicate images of the same coin. Further, any such sample will vary considerably in image quality and illumination. Neither the auction catalogues nor the public collections contributing to sites such as OCRE photograph coins to a uniform standard.
+The most significant challenge is, however, the variation in coin preservation (Fig.~\ref{Fig:CoinPreservation}). Few ancient coins have survived in excellent condition. When working with a large sample, the preservation of many specimens is poor. This also applies to the dataset considered in this article. We rely on the coin grading scales employed by the auction catalogues for preservation statistics (with missing grades provided by us) to gauge the performance of our model vis-à-vis the preservation quality of our input data.
+For a critical evaluation of this grading scale for research, we refer to~\cite{arandjelovic2020images}.
+
+%For this paper, 3\,320 images (1\,660 obverses, respectively reverses) 
+For this article, 2,866 images (1,434 obverses, 1,432 reverses) 
+of ``post-reform'' Neronian denarii (\emph{RIC} I\textsuperscript{2}
+%I2 stands for volume I second edition.} 
+53; 55; 45/57; 60; 62) were considered (see Fig.~\ref{Fig:ReverseMotifs} for an illustration of the reverse motifs). These images only represent 1,135 coins. Nevertheless, all images were supplied to our computational method, because detecting duplicate images is a genuine problem in die analysis. While reverse types were studied separately, all obverses were studied as a single set, because the mint of Rome routinely combined obverse dies with reverse dies of several types (Fig.~\ref{Fig:Reverses}). Coins of the three lowest preservation grades comprise $26\%$ of our sample, see Fig.~\ref{Fig:badcoins} for examples.
+
+\begin{figure}[htb]
+\centering
+ \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl53_210}
+        
+        \includegraphics[width=\columnwidth]{RevExpl53_347}
+        \caption*{\emph{RIC} I\textsuperscript{2} 53}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl55_074}
+        
+        \includegraphics[width=\columnwidth]{RevExpl55_011}
+        \caption*{\emph{RIC} I\textsuperscript{2} 55}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl57_031}
+        
+        \includegraphics[width=\columnwidth]{RevExpl57_102}
+        \caption*{\emph{RIC} I\textsuperscript{2} 57}
+     \end{subfigure}
+%     \rulesep
+\begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl60_101}
+        
+        \includegraphics[width=\columnwidth]{RevExpl60_228}
+        \caption*{\emph{RIC} I\textsuperscript{2} 60}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl62_033}
+        
+        \includegraphics[width=\columnwidth]{RevExpl62_201}
+        \caption*{\emph{RIC} I\textsuperscript{2} 62}
+ \end{subfigure}
+\caption{Illustration of the five reverse types under study: Displayed is, for each type, a well preserved and a poorly preserved specimen struck from the same die.}
+\label{Fig:ReverseMotifs} 
+\end{figure}
+
+
+\begin{figure}[htb] 
+ \begin{subfigure}[b]{0.24\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{BadPreservation_60227}
+        
+        \includegraphics[width=\columnwidth]{BadPreservation_53_467}
+        \caption*{\emph{good}}
+ \end{subfigure}
+  \begin{subfigure}[b]{0.24\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{BadPreservation_53343scratched}
+        
+        \includegraphics[width=\columnwidth]{BadPreservation_62_166wear}
+        \caption*{\emph{very good}}
+ \end{subfigure}
+  \begin{subfigure}[b]{0.24\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{BadPreservation_60_180bp}
+        
+        \includegraphics[width=\columnwidth]{BadPreservation_60_008wear}
+        \caption*{\emph{fine}}
+ \end{subfigure}
+  \begin{subfigure}[b]{0.24\columnwidth}
+        \centering
+                \includegraphics[width=\columnwidth]{BadPreservation_55_096bp}
+                
+        \includegraphics[width=\columnwidth]{BadPreservation_57098wear}
+        \caption*{\emph{very fine}}
+ \end{subfigure}
+\caption{Examples of badly preserved coins: Images of coins of the four lowest preservation grades \emph{good, very good, fine} and \emph{very fine}. \emph{Very fine} coins may still show considerable wear and damage.
+}
+\label{Fig:badcoins}
+\end{figure}
+
+
+
+\begin{figure*}[!t]
+\centering
+\subcaptionbox{}{\includegraphics[width=0.325\textwidth]{3a}}
+\subcaptionbox{}{\includegraphics[width=0.325\textwidth]{3b}}
+\subcaptionbox{}{\includegraphics[width=0.325\textwidth]{3c}}
+\caption{Three denarii of differing preservation grades struck from the same obverse and three different reverse dies: (a) \emph{Extremely fine}, $>90\%$ design remaining, (b) \emph{Very fine}, $>75\%$ design remaining, (c) \emph{Good}, $>10\%$ design remaining.
+}
+\label{Fig:CoinPreservation}
+\end{figure*}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Gaussian process keypoints}\label{subsec:GP}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In a visual die analysis, key features of individual coin faces are often identified when comparing pairs of coins. By contrast, to derive GP-keypoints, each pre-processed gray-scale image is considered individually as a scalar-valued function on its two-dimensional discrete pixel domain $\D$ and a prescribed number of most informative keypoints is extracted fully automatically. Geometric information are first extracted by considering the pointwise absolute value of an isotropic filtering with the standard rotational Laplace kernel
+%\begin{align*}
+\scalebox{0.4}{$\begin{pmatrix}
+-1&-1&-1\\
+-1&8&-1\\
+-1&-1&-1
+\end{pmatrix}$.
+}
+%\end{align*}
+%Alternatively, such information may be extracted using a Sobel filter, or high-pass wavelet coefficients. % \cite{Shen2010}
+During the striking process, dies deteriorated faster near the periphery than in the centre of the flan, affecting the lettering of the coin legend first. Further, badly worn or mis-struck coins often retain almost no legend. However, the position of letters relative to the portrait or motif can provide important information to distinguish dies. The particular shapes of the coin circumference edges, on the other hand, bear no information about the dies used for striking. We therefore only retain the extracted geometric information inside a circular region that excludes the coin circumference edges, but contains much of the legend information (Fig.~\ref{Fig:LMprior}). Adapting the idea of \cite{gao2019gaussian1}, we use the resulting weights $\omega\in\R^{\D}$ to re-weight a discrete squared exponential kernel with lengthscale resolution $\ell$, given by
+$
+    k_{\ell}(\bx,\by) := \exp\left(-\|\bx-\by\|^2/2\ell^2\right)
+    \text{ for } \bx,\by\in \D,
+$
+with geometric information, and use it to define the covariance structure of a GP. (In our implementation we used $\ell=5$ and a kernel window of size $31$.) The particular form of re-weighting can be motivated by the reproducing property 
+\begin{align*}%\label{Eq:ContReprProp}
+  k_{\ell}(\bx,\by) \propto \int_{\R^2}  k_{\ell/2}(\bx,\bz) k_{\ell/2}(\bz,\by) \,\mathrm{d}\bz
+\end{align*}
+for $\bx,\by\in \R^2$.
+that the squared exponential kernel possesses when considered on continuous two-dimensional domain. The re-weighted discrete kernel is defined by introducing the weights into the discrete analogue %of \eqref{Eq:ContReprProp}
+(see~\cite{gao2019gaussian1}, Eq.(3.8)), letting
+\begin{align*}%\label{Daubechies3.8}
+    k_{\ell}^{\omega}(\bx,\by) := \sum_{\bz\in \D} k_{\ell/2}(\bx,\bz)\omega(\bz)k_{\ell/2}(\bz,\by)
+\end{align*}
+for $\bx,\by\in \D$.
+The non-negativity of the weights guarantees the positive definiteness of the re-weighted kernel $k_{\ell}^{\omega}$, which is used to define the covariance structure of a GP. The prior covariances $(k_{\ell}^{\omega}(\bx,\bx))_{\bx\in\D}$ of this GP are given by the discrete convolution
+$
+\bSigma_1:=\omega * k_{\ell}(\cdot,(0,0))\in \R^{\D} 
+$
+of the relief edge weights with the discrete squared exponential kernel (Fig.~\ref{Fig:LMprior}).
+Given function values at $n$ points $\bxi_1,\ldots,\bxi_n$, the conditional covariance matrix $\bSigma_{n+1}\in\R^{\D}$ is a Schur-complement with entry indexed by $\bx\in \D$ given by (e.g.,\cite{rasmussen2006gaussian})
+\begin{multline}\label{Eq:PosteriorExact}
+    \bSigma_{n+1}(\bx) := k_{\ell}^{\omega}(\bx,\bx) - \\
+    \scalebox{0.7}{$\begin{pmatrix} k_{\ell}^{\omega}(\bx,\bxi_1)\\ \vdots\\ k_{\ell}^{\omega}(\bx,\bxi_n) \end{pmatrix}^\top
+    \begin{pmatrix} k_{\ell}^{\omega}(\bxi_1,\bxi_1)& \cdots& k_{\ell}^{\omega}(\bxi_1,\bxi_n)\\ \vdots & & \vdots\\ k_{\ell}^{\omega}(\bxi_n,\bxi_1)& \cdots& k_{\ell}^{\omega}(\bxi_n,\bxi_n) \end{pmatrix}^{-1}
+    \begin{pmatrix} k_{\ell}^{\omega}(\bx,\bxi_1)\\ \vdots\\ k_{\ell}^{\omega}(\bx,\bxi_n) \end{pmatrix}$}.
+\end{multline}
+GP-keypoints $\bxi_1,\bxi_2,\ldots,$ are iteratively chosen as
+\begin{align*}
+    \bxi_{n}:=\argmax_{\bx\in \D}\bSigma_{n}(\bx),
+\end{align*}
+i.e., at each step the selected keypoint is the most informative location, based on the uncertainty modelled by the re-weighted GP. For large images, the calculation of \eqref{Eq:PosteriorExact} is computationally expensive.
+However, due to the rapid decay of the squared exponential kernel, $k_{\ell}^{\omega}(\bx,\by)$ is essentially zero unless the distance between the pixel-positions $\bx$ and $\by$ is small. Given the small lengthscale $\ell$ we used in our implementation, we therefore approximated \eqref{Eq:PosteriorExact} for computational efficiency by setting $k_{\ell}^{\omega}(\bxi_i,\bxi_j)$ to zero whenever $i\neq j$, resulting in the posterior covariance approximations 
+\begin{align}\label{Eq:PosteriorApprox}
+    \widetilde{\bSigma}_{n+1}:=\widetilde{\bSigma}_n-\left(\bSigma_1(\bxi_n)\right)^{-1} \left(k_{\ell}^{\omega}(\cdot,\bxi_n)\right)^2
+\end{align}
+for $n\geq 1$,with $\widetilde{\bSigma}_1:=\bSigma_1$ (Fig.~\ref{Fig:5c}--\ref{Fig:5e}). %Note that $k^{\omega}(\bx,\bxi_n)$ is close to zero unless $\bx$ is close to $\bxi_n$, and can also be calculated by convolutions (with mixed kernels). 
+Our numerical experiments indicated no notable difference between the keypoints derived from \eqref{Eq:PosteriorExact} and its approximation \eqref{Eq:PosteriorApprox}.
+
+
+
+\begin{figure*}[!t]
+\centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=0.49\textwidth]{GPconstruction_53_187}
+        \includegraphics[width=0.49\textwidth]{original1processed}
+        \caption{Raw and pre-processed obverse.\\
+        \phantom{..}}
+        \label{Fig:preprocessing}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=0.49\textwidth]{53187weights}
+        \includegraphics[width=0.49\textwidth]{53187priorcovs}
+        \caption{Laplace filtering $\omega$ and re-weighted covariance matrix $\Sigma_1$ restricted to circular region of interest.}
+        \label{Fig:LMprior}
+    \end{subfigure}
+    
+     \begin{subfigure}[b]{0.32\textwidth}
+        \centering   
+\includegraphics[width=0.48\textwidth]{none}
+%these pics are with l = 7  and c = 30.
+\includegraphics[width=0.48\textwidth]{oneGP}
+        \caption{$\bSigma_1$ and choice of keypoint $\bxi_1$.}
+        \label{Fig:5c}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+\includegraphics[width=0.48\textwidth]{one}
+\includegraphics[width=0.48\textwidth]{twoGP}
+        \caption{$\widetilde{\bSigma}_2$ and choice of keypoint $\bxi_2$.}
+        \label{Fig:5d}
+    \end{subfigure}
+      \begin{subfigure}[b]{0.32\textwidth}
+        \centering  
+\includegraphics[width=0.48\textwidth]{nine}
+\includegraphics[width=0.48\textwidth]{tenGP}
+        \caption{$\widetilde{\bSigma}_{10}$ and choice of keypoint $\bxi_{10}$.}
+        \label{Fig:5e}
+    \end{subfigure}
+\caption{
+Illustration of GP-keypoint construction: In (b), geometric information is extracted via isotropic Laplace filtering from the pre-processed obverse in (a). The re-weighted prior covariances for a circular region of interest are derived via convolution with a squared exponential kernel. Iterative choices of the first, second and tenth GP-keypoints as the pixel locations of maximal posterior uncertainty for the re-weighted Gaussian process, visualized as heatmaps for a selected region, are shown in (c-e).
+}
+\label{ImageToLMPrior}
+\end{figure*}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Dissimilarities}\label{subsec:DistAndCluster}%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Based on the GP-keypoints, a dissimilarity score for each image pair $(i,j)$ (for $i=1,\ldots,N$ and $j=i+1,\ldots,N$) is calculated in three fully automatic steps: keypoint pre-matching, geometric filtering, and combination of two complementary dissimilarity measures into a single distance $d_{ij}$.
+
+\emph{Keypoint matching.}
+In a pre-matching step, each GP-keypoint of image $i$ is associated with its most similar GP-keypoint in image $j$ 
+on the basis of local gradient information using the VLFeat library~\cite{vedaldi08vlfeat}. Precisely, for the custom GP-keypoint locations of each image the routine \texttt{vl\_sift} computes for every GP-keypoint a SIFT descriptor~\cite{Lowe2004}, i.e., a $128$-dimensional vector summarizing the histogram of local gradient orientations in a neighbourhood of the keypoint. (We used support region scale $3$.) Candidate matches between the descriptor sets of images $i$ and $j$ are then obtained with the routine \texttt{vl\_ubcmatch}, 
+which implements nearest-neighbour descriptor matching via the standard ratio test~\cite{Lowe2004}. A keypoint $a$ of image $i$ with descriptor $f_a$ is matched to the keypoint $b^*$ of image $j$ whose descriptor $g_{b^*}$ is nearest in Euclidean distance, but only if this nearest descriptor is closer than every competing descriptor by at least a factor $\tau$:
+\begin{align}\label{vl_ubcmatch}
+    \tau\|f_a-g_{b^*}\| \leq \|f_a-g_{b}\|
+\end{align}
+for all keypoints $b\neq b^*$ of image $j$.
+In our implementation we use $\tau=1.3$. Keypoints of image $i$ without a match satisfying~\eqref{vl_ubcmatch} are discarded, and where several keypoints of image $i$ are assigned to the same keypoint of image $j$, only the smallest-distance match is retained.
+
+\emph{Geometric filtering.}
+To enhance the geometric and semantic consistency of pre-matched keypoints, we further restrict the set of matches by exploiting the fact that all coins are of similar size and were photographed from similar rotation-angles, which 
+bounds both the displacement of matched keypoints and the orientation of line segments joining them when overlaying the corresponding images. Denoting by $\mathbf{p}_a$ and 
+$\mathbf{q}_a$ the pixel coordinates, in images $i$ and $j$ respectively, of the $a$-th pre-matched pair, we discard a match whenever the displacement $\mathbf{q}_a-\mathbf{p}_a$ exceeds a fraction $\rho$ of the image dimensions in either coordinate (we used $\rho=0.2$), removing the long, semantically meaningless correspondences. %Among the surviving matches we additionally retain, within each image quadrant, only those whose displacement vectors are mutually consistent in direction. 
+Finally, because same-die faces differ only by an approximate rotation and translation, correctly matched keypoints in any small region are displaced in nearly the same direction, whereas a false match is not. We therefore split each image into four quadrants and keep, in each, only the matches consistent with the majority displacement direction of that quadrant (with smaller more reliable displacements weighted more strongly).  
+We denote by $n_{ij}$ the number of matched keypoint pairs that remain after this two step matching process. A small $n_{ij}$ already signals dissimilar images -- at least for coins of high preservation grades. Coins of low or differing preservation grades may still give rise to a small $n_{ij}$, even if struck from the same die. To handle these cases we next combine the measure $n_{ij}$ with information on overall positional closeness of the retained matches.
+
+
+\emph{Procrustes distance and combined distance.}
+For the $n_{ij}$ matched keypoints we further compute the Procrustes distance \cite{gower1975generalized,gower2004procrustes}
+\begin{align}\label{eq:procrustes}
+p_{ij} := \min\limits_{s>0,R,\mathbf{t}} \frac{\sum\limits_{a=1}^{n_{ij}}\|\mathbf{p}_a-(sR(\mathbf{q}_a)+\mathbf{t})\|^2}{\sum\limits_{a=1}^{n_{ij}}\|\mathbf{p}_a-\tilde{\mathbf{p}}\|^2},
+\end{align}
+i.e., the residual sum of squared Euclidean distances between the two matched keypoint sets of image $i$  and $j$, minimized over all rotations $R$, translations $\mathbf{t}$ and scalings $s>0$ (reflections excluded), and normalized by the dispersion of the keypoints of image $i$ around their centroid $\tilde{\mathbf{p}}$. A small $p_{ij}$ indicates that, after optimal alignment, the matched keypoints of the two images are in close geometric correspondence. Since at least three non-collinear points are needed for~\eqref{eq:procrustes} to be geometrically meaningful (with one or two pairs the residual can be driven to zero by the alignment alone, spuriously suggesting perfect similarity), whenever $n_{ij}\leq 2$ we instead treat the image pair as maximally dissimilar.
+If, as in our sample, the global rotation of the coins varies only slightly across all images, matches for which the rotation angle of the optimal $R$ in \eqref{eq:procrustes} exceeds a threshold (we used $\pi/3$) are likewise treated as semantically meaningless and discarded.
+The two complementary dissimilarity measures $1/n_{ij}$ (few matches indicate dissimilar images) and $\log p_{ij}$ (poor geometric correspondence) are then each brought to the common range $[0,1]$ by an affine min-max transformation: for $x_{ij}^{(1)}\in\{1/n_{ij}\}$ and $x_{ij}^{(2)}\in\{\log p_{ij}\}$ we compute
+\begin{align*}
+\widetilde{x}_{ij}^{(m)} := \frac{x_{ij}^{(m)}-\min_{(k,l)}x_{kl}^{(m)}}{\max_{(k,l)}x_{kl}^{(m)}-\min_{(k,l)}x_{kl}^{(m)}},
+\end{align*}
+where the minimum and maximum are taken over all pairs $(k,l)$ with finite values. The distance between images $i$ and $j$ is then 
+\begin{align*}
+d_{ij}:= \begin{cases}
+\max\limits_{(k,l)}d_{kl}& \text{if } n_{ij}\leq 2, \\
+\widetilde{1/n_{ij}}+\widetilde{\log p_{ij}} & \text{else,}
+\end{cases}
+\end{align*}
+i.e., pairs with $n_{ij}\leq 2$ are assigned the largest distance occurring among all other pairs. This construction is designed to remain discriminative across the full range of preservation grades -- well-well, well-poor and poor-poor pairs -- since the two measures respond to complementary ``failure modes'' (too few matches versus geometrically inconsistent matches).
+Fig.~\ref{Fig:DistanceHistograms} shows the distribution of these distances for all image pairs in our obverse dataset, separated by same-die and different-die pairs. The mean of the same-die distances is clearly smaller than the mean of the different-die distances, though, besides outliers from the same-die pairs, there is a challenging region of overlap, e.g., due to distances between coin faces struck from highly similar dies being comparable to same-die distances.
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\columnwidth]{DistHistogramFinal}
+\caption{Distributions of dissimilarity scores for all obverse pairs, separated into same-die and different-die pairs: 
+The mean dissimilarity of the same-die pairs is clearly below that of the different-die pairs. Yet, same-die pairs with starkly differing preservation grades may still have a larger dissimilarity score than different-die pairs of well preserved coins, or coins struck from different dies by the same engraver.
+Relative frequencies are shown for visualization, since different-die pairs outnumber same-die pairs by three orders of magnitude.}
+\label{Fig:DistanceHistograms}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Microclustering}\label{subsec:Microclustering}%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The distances $d_{ij}$ are used to cluster the images via the Bayesian distance microclustering algorithm developed in \cite{natarajan2021repulsion}, to which we refer for further details.
+The Bayesian distance based approach defines a likelihood directly on the  distances between observations \cite{DuanDunson2018}, representing a middle ground between model based clustering~\cite{Quintana2006}, which for high-dimensional data is computationally prohibitive, and distance-based clustering, such as hierarchical or $k$-means clustering which lack a probabilistic background. Indeed, an advantage of the Bayesian approach over the latter distance based methods is its joint estimation of the number of clusters from the data, and \cite{natarajan2021repulsion} shows that their method can outperform hierarchical and $k$-means clustering even when those are provided with the number of clusters (usually unknown in applications).
+
+Given the large number of images to be clustered and the relatively small cluster sizes in numismatic data sets from antiquity (i.e., large number of clusters), the Gibbs sampling of the Markov Chain Monte Carlo (MCMC) algorithm outlined in \cite{natarajan2021repulsion} becomes inefficient and too slow to be usable.
+For this study, we therefore implemented the MCMC in conjunction with the chaperones algorithm \cite{Betancourt2016FlexibleMF,betancourt2020random}, a further development of split-merge Markov Chain algorithms \cite{jain2004split} targeted at applications with many small clusters. As initialization of the chain we use a $k$-medoids clustering from the provided distances. %\footnote{Model initialization is an important part of clustering \citep{Bradley98refininginitial}.} 
+The MCMC estimates a co-clustering matrix containing the probabilities of coin image pairs to be struck by the same die, on the basis of which a cluster-label point-estimate is derived using the SALSO algorithm~\cite{dahl2021search}.
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Parameter setting and sensitivity discussion}\label{subsec:Parametersetting}%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Our pipeline involves a small number of parameter design choices. The most important user-facing ones are the number of GP-keypoints per image and the circular region of interest. The remaining parameters (clustering settings and matching) are robust and need not be adjusted per dataset.
+
+\emph{Number of GP-keypoints.} The same number of GP-keypoints is extracted from every image of the dataset, so that the dissimilarities $1/n_{ij}$ and $p_{ij}$ are comparable across all pairs. This single number is the only parameter governing the GP feature extraction and is set by the user. Since, via \eqref{Eq:PosteriorApprox}, the GP selects keypoints in decreasing order of information they contribute, the first keypoints land on the most salient relief features while later ones progressively fill in less informative regions. An appropriate number can therefore be read off by visual inspection of the keypoints placed on a single, well-preserved coin of the sample: a sufficient number has been reached once the GP begins to place keypoints at semantically uninformative positions; i.e., smooth areas without motif relief, queried purely for uncertainty reduction by the GP. Our method is, however, insensitive to the precise value, provided it is sufficiently large. For the obverses 300 keypoints (reported results) and 190 keypoints with a smaller region of interest gave very similar clustering performance, and the Greek Paphos coins (Sec.~\ref{sec:comparison_Faucher}) were clustered well with 160 GP-keypoints provided for matching.
+
+\emph{Region of interest.} The extracted relief information is restricted to a central circular region that excludes the uninformative coin circumference edge while retaining the motif and most of the legend. Because the raggedness and thickness of the edge (which carries no die information) vary between numismatic samples, the radius of this region is likewise chosen by the user from a few representative coins of the sample at hand. Our software provides a visualization routine that lets the user fix both the number of keypoints and the region radius from visual inspection for various numerical choices.
+
+\emph{Clustering hyper-parameters.} 
+We ran 750,000 MCMC iterations (half of them burn-in, thinning to every tenth iteration). As hyper-parameter settings we chose a mean cluster size of five and variance of 15. These hyper-parameters only control the distributions from which the primary parameters of the Bayesian clustering are sampled, and thus only mildly influence the results: across the range of values tested in Table~\ref{tab:sen} the NMI (by which we measured overall performance, see Sec.~\ref{Sec:Results}) varies by less than $0.02$. Being able to set these interpretable hyper-parameters can nonetheless be useful, for instance for small samples in which large clusters are not expected, or for extensive hoard finds where domain knowledge suggests many large clusters.
+Given the high percentage of poorly preserved sample coins in our dataset and incorporating our domain knowledge that even large samples of coins from antiquity contain only a relative limited maximal number of coins from the same die, we further implemented a hard constraint in the chaperones algorithm, preventing at each iteration step label re-assignments to clusters with current size exceeding $25$.
+
+\emph{Robustness and generalizability.} The robustness of these choices is underlined by the fact that we used the \emph{same} clustering hyper-parameters for the Roman Nero obverses and for the comparative experiments on the Greek Paphos dataset (Sec.~\ref{sec:comparison_Faucher}). Together with our results on the several Nero reverse types -- whose motifs carry less intricate detail than the obverses, with varying amount of information -- this indicates that the method generalizes across numismatic scenarios without per-dataset tuning beyond the two visually set quantities above.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Computational cost and scalability}\label{subsec:cost}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Our workflow has three computational stages with different scaling behaviour in the number of images $N$. GP-keypoint extraction and descriptor computation for matching are performed once per image and therefore scale linearly, $O(N)$; the greedy selection via the approximation formula~\eqref{Eq:PosteriorApprox} keeps each keypoint update local and inexpensive thanks to the rapid decay of the squared exponential kernel. Computing the pairwise dissimilarities $d_{ij}$ (matching, geometric filtering and Procrustes distance for every image pair) is quadratic, $O(N^2)$. Crucially, the $N(N-1)/2$ pairs are mutually independent, so this stage can be parallelized and was distributed across CPU cores, giving near-linear speed in the number of workers, and can be blocked across machines for very large $N$. The MCMC sampler of the Bayesian distance microclustering is made tractable for samples of the size considered here by the chaperones algorithm, whose per-iteration cost scales with the small cluster sizes $s$ typical of ancient coinage rather than with the total number of clusters as $s\cdot  O(N)$. Because both the $O(N)$ extraction and the $O(N^2)$ dissimilarity stages parallelize trivially, the wall clock time is governed by the number of available cores, and the quadratic stage as well as the MCMC sampling are the practical bottleneck at very large $N$. Our calculations for this article were performed on a MacBook Pro with an M1 Max processor and 32 GB RAM, requiring \(\sim \)1~h for the obverses dataset dissimilarity calculation and \(\sim \)3~h for the microclustering step.
+
+
+
+
+\section{Results}\label{Sec:Results}
+
+
+We demonstrate the performance of our method on the Neronian denarii dataset.
+In Sec.~\ref{sec:GroundTruth}, we discuss the visual validation process by which we established the ground-truth classes against which we compare the clustering results of our method. This process coincides with conducting a die study from the computational cluster predictions of our method.
+
+
+
+
+As a global accuracy metric we report the Normalized Mutual Information (NMI)~\cite{Strehl2003NMI}, 
+which quantifies the reduction in the entropy of class labels $l$, conditional on knowing the predicted cluster labels $c$: 
+%Similar to Information gain in decision trees. 
+$
+\mathrm{NMI}(l,c) = I(l,c)/\sqrt{H(l)H(c)},
+$
+where $H$ denotes the entropy, $I(l,c)=H(l)-H(l\mid c)$ the mutual information, and $H(l\mid c)$ the conditional entropy of die labels within each cluster. The range of the NMI is $[0,1]$, with larger values corresponding to higher accuracy.
+
+We further assess the success of our method by considering the following two statistics for each true class:
+\begin{itemize}
+    \item \emph{Sensitivity}, i.e., the proportion of images from the class that are correctly identified, and
+    %i.e., the proportion of coin faces struck from the die that has been identified, and
+    \item \emph{False discovery rate} ($\textrm{FDR}$), quantifying erroneous ``mixing'' with coins from different classes.
+    % i.e. the proportion of incorrectly labelled images per die.
+    %i.e., the extent to which images of the class have been mixed with images from other classes.
+    %It represents the fraction of incorrectly matched images over the sum of correctly matched images. In case the clustering algorithm combined several true clusters into one, the images of the largest true clusters are considered as correctly matched, and all others as incorrectly matched.
+\end{itemize} 
+%Sensitivity and FDR were measured against a ground truth that was obtained through a visual analysis of the sample, which was aided by an earlier version of the model presented here. For our final calculations of sensitivity and FDR, duplicate images were removed from the sample. 
+%For measuring sensitivity, we divide the number of correctly predicted matches in each estimated cluster by the true number of coins attested for each die. 
+%Precisely
+More precisely, we define the sensitivity for a class as the ratio of the largest intersection of any predicted cluster with the class, to the size of the class. %For example, in Fig.~\ref{Fig:mixf} three of the four images in the class have been correctly identified, resulting in a sensitivity of $0.75$.
+%THE FOLLOWING ACTUALLY DIDN'T HAPPEN OFTEN: In general, whether or not any missed faces are combined into another cluster (e.g., if faces struck by a die are separated into two clusters, as for the die indicated in blue in Fig.~\ref{Fig:tsne}) is not taken into account for the sensitivity, although it can save the numismatist many comparisons when working with the predicted clusters, and we have often observed this occurring in our predictions. 
+We define the false discovery rate for a class as the ratio of the number of images that were incorrectly assigned the same cluster label as any image from the class, to the sum of class size and number of incorrectly attributed images. Note that clusters containing images from different classes contribute to the $\textrm{FDR}$ of each of the classes involved.
+%False discovery rate is established by dividing the number of falsely assigned images by the number of coins in each true class.
+%For instance, the $\textrm{FDR}$ for the dies in Fig.~\ref{Fig:DieBUllet} and ... are ... and ..., since the coins of these dies received the same cluster labels though our method.  
+%Note that while splitting up a class into several smaller clusters results in lower sensitivity, this does not count towards the $\textrm{FDR}$ -- unless any of these clusters mixes coin faces struck from different dies. 
+
+Our method was able to predict a large number of entirely correct clusters, even when they included images of differing acquisition characteristics or of badly preserved coins. However, it failed to allocate some images to their true class -- resulting in lower sensitivity -- or allocated an image of a disjoint class to the images of a cluster -- resulting in a nonzero $\textrm{FDR}$ and lower sensitivity. For examples of such cases see Figs.~\ref{Fig:PredExpl2} and~\ref{Fig:PredExplMixes}, in which duplicate images have been removed for the visualization.  
+
+The sensitivities and false discovery rates for every obverse die, and every reverse die of one large reverse dataset, are illustrated in Fig.~\ref{Fig:FDR} (see Fig.~\ref{Fig:FDRrest} for the remaining reverse types). Table~\ref{table:summary} summarizes these statistics, reporting for each dataset averages over all classes weighted by cluster size.
+
+Overall results in Table~\ref{table:summary} show high sensitivity and low $\mathrm{FDR}$. Yet, there are differences between the six separately studied numismatic samples. Coin faces with more details exhibit more discriminative information and yield better results. The highest NMI is achieved for the obverses, even though this sample contained substantially more images than any of the reverse datasets. The Vesta temple of \emph{RIC} I\textsuperscript{2} 62 emerged as the most challenging motif, because it contains the least amount of details. Performance was relatively little affected by removing duplicate images ($20.8\%$) from the obverse dataset, pairs of which are easier to detect than general pairs from the same class, and by removing coins of the three lowest preservation grades ($26\%$).
+
+
+
+
+
+\begin{figure*}[!t]
+     \centering
+     \begin{subfigure}[b]{0.32\textwidth}\centering
+        \includegraphics[width=0.49\columnwidth]{55_060}
+                \hspace{0.48\columnwidth}
+        %\includegraphics[width=0.47\textwidth]{figures/55;060_/62;012}% British Museum
+        
+        \includegraphics[width=0.49\columnwidth]{62_019}
+        \includegraphics[width=0.49\columnwidth]{62_021}
+
+        \includegraphics[width=0.49\columnwidth]{62_035}
+        \includegraphics[width=0.49\columnwidth]{62_143}
+        \caption{Die 1}
+     \end{subfigure}
+     \rulesep
+     \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\columnwidth]{55_010}
+        
+        \includegraphics[width=\columnwidth]{53_173err}
+                \caption{Die 2}
+     \end{subfigure}
+     \rulesep
+     \begin{subfigure}[b]{0.49\textwidth}\centering
+        \includegraphics[width=0.32\columnwidth]{55_073}
+        \includegraphics[width=0.32\columnwidth]{55_086}
+        \includegraphics[width=0.32\columnwidth]{55_101}
+        
+        \includegraphics[width=0.32\columnwidth]{57_022}
+        \includegraphics[width=0.32\columnwidth]{57_038}
+        \includegraphics[width=0.32\columnwidth]{57_044}
+        
+        \includegraphics[width=0.32\columnwidth]{55_040}  
+        \includegraphics[width=0.32\columnwidth]{62_123}
+        \includegraphics[width=0.32\columnwidth]{62_038}
+        \caption{Die 3}
+        \label{Fig:DieSquare}
+     \end{subfigure}
+\caption{Prediction result for obverses struck from three distinct dies: The dies only differ in minute details, and were likely made by the same engraver. Still, the model separated all images correctly, and only the circled image was not clustered together with the first coin struck from Die 2 (sensitivity $0.5$). None of the images was erroneously clustered together with any images of the remaining 294 disjoint classes. 
+}
+\label{Fig:PredExpl2}
+\end{figure*}
+
+
+
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[b]{0.49\textwidth} 
+        \includegraphics[width=0.24\textwidth]{60_660}
+        \includegraphics[width=0.24\textwidth]{62_041}
+        \includegraphics[width=0.24\textwidth]{62_080}
+
+
+        \includegraphics[width=0.24\textwidth]{53_215}
+        \includegraphics[width=0.24\textwidth]{53_469}
+        \includegraphics[width=0.24\textwidth]{53_518}
+        \includegraphics[width=0.24\textwidth]{60_023}
+        
+        \includegraphics[width=0.24\textwidth]{60_359}
+        \includegraphics[width=0.24\textwidth]{60_501}
+        \includegraphics[width=0.24\textwidth]{60_580}
+        \includegraphics[width=0.24\textwidth]{60_589}
+\caption{Die $\circ$} 
+\end{subfigure}
+\begin{subfigure}[b]{0.5\textwidth} 
+\centering
+  \includegraphics[width=\textwidth]{tsne_final1}
+\caption{GP-distance based $t$-SNE illustration for the displayed coins.} 
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.24\textwidth}
+    \centering
+    \includegraphics[width=0.48\textwidth]{53_011}      
+    \includegraphics[width=0.48\textwidth]{53_075}      
+    
+    \includegraphics[width=0.48\textwidth]{53_328}       
+    \includegraphics[width=0.48\textwidth]{53_463}
+    \caption{Die $\Diamond$}  
+\end{subfigure}
+\rulesep
+\begin{subfigure}[b]{0.24\textwidth}
+    \centering
+    \includegraphics[width=0.48\textwidth]{53_022}      
+    \includegraphics[width=0.48\textwidth]{53_305}       
+    
+    \includegraphics[width=0.48\textwidth]{53_327}       
+    \includegraphics[width=0.48\textwidth]{53_349}  
+\caption{Die $\vartriangle$}  
+\end{subfigure}
+\rulesep
+\begin{subfigure}[b]{0.24\textwidth}
+    %\includegraphics[width=0.48\textwidth]{figures/mixfigure/53;021}  British museum   
+    \includegraphics[width=0.48\textwidth]{53_428}  
+    
+    \includegraphics[width=0.48\textwidth]{53_065}     
+    \includegraphics[width=0.48\textwidth]{53_412err}
+    \caption{Die $\blacktriangle$}  
+\end{subfigure}
+\rulesep
+\begin{subfigure}[b]{0.24\textwidth}
+    \centering
+    \includegraphics[width=0.48\textwidth]{53_119}       
+    \includegraphics[width=0.48\textwidth]{53_210}       
+    
+    \includegraphics[width=0.48\textwidth]{55_043}     
+    \includegraphics[width=0.48\textwidth]{55_008err}  
+    \caption{Die $\bullet$}  
+\label{Fig:mixf}
+\end{subfigure}
+\hfill
+     \begin{subfigure}[b]{0.37\textwidth}
+    \centering
+    \includegraphics[width=0.32\textwidth]{60_381}
+    \includegraphics[width=0.32\textwidth]{60_650}  
+    \includegraphics[width=0.32\textwidth]{60_67_253}  
+    
+    \includegraphics[width=0.32\textwidth]{62_130}  
+    \includegraphics[width=0.32\textwidth]{62_162}  
+    \includegraphics[width=0.32\textwidth]{62_223}
+    \caption{Die $\triangledown$}  
+\end{subfigure}
+\rulesep
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=0.23\textwidth]{53_128}
+    \includegraphics[width=0.23\textwidth]{53_156}
+    \includegraphics[width=0.23\textwidth]{53_106}       
+    \includegraphics[width=0.23\textwidth]{53_397}
+
+    \includegraphics[width=0.23\textwidth]{60_075}   
+    \includegraphics[width=0.23\textwidth]{53_465}
+    \includegraphics[width=0.23\textwidth]{53_540}
+    \includegraphics[width=0.23\textwidth]{53_016}
+    \caption{Die $\square$}  
+\label{Fig:DieBlacktriangle}
+\end{subfigure}
+\rulesep
+\begin{subfigure}[b]{0.11\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{53_024}
+    \caption{Die $\blacksquare$}  
+\end{subfigure}
+\hfill
+\caption{Coin faces struck by eight of the 297 dies of the obverse dataset: For the dies $\circ, \Diamond, \vartriangle$ and  $\triangledown$, cluster predictions coincide with the true dies. For the die $\blacktriangle$ our method identified correctly two out of the three coins (sensitivity $0.67$), for die $\bullet$ three out of four coins were identified (sensitivity $0.75$). The coin of the singleton die $\blacksquare$ was incorrectly assigned the same cluster label as the coins of die $\square$, contributing to the $\mathrm{FDR}$ of both die $\square$ ($1/9\approx 0.11$) and $\blacksquare$ ($8/9\approx 0.89$). The displayed images were not clustered together with any images of the remaining 289 dies. 
+Subfigure (b) shows a two-dimensional representation of the displayed coins, generated from the GP-keypoint dissimilarities by multi-dimensional scaling and $t$-SNE \cite{Hinton_tSNE}. Additionally, the coins shown in Fig.~\ref{Fig:PredExpl2} are indicated by $\times$. 
+}
+\label{Fig:PredExplMixes}
+\end{figure*}
+
+\begin{table*}[!t]
+\caption{Performance summary: For each dataset we indicate the number of images and classes/dies, as well as the percentage of images of the three lowest preservation grades, \emph{good, very good} and \emph{fine} (lp). As performance metrics for our method, we report the normalized mutual information (NMI), and an average of the sensitivities and false discovery rates (FDR) over all dies of the sample. Besides reporting our results on the full obverses dataset (Obv) we also tested our method on the dataset after removing duplicate images of the same coin (Obv\textsuperscript{-du}), and after removing duplicate images as well as the images of the three lowest preservation grades (Obv\textsuperscript{-du-lp}). %For comparison with a state-of-the-art unsupervised deep clustering method we provide results on the entire obverses dataset obtained by 
+%DEPICT \cite{Dizaji2017}, to which we provided the - in applications unknown - true number of clusters.
+}
+\label{table:summary}
+\centering
+\ra{1.2}
+\begin{tabular}[t]{@{}lccccccccc@{}}\toprule % @{} removes space to vertical edges
+&\multicolumn{3}{c}{\makecell{Obverses \emph{RIC} I\textsuperscript{2} 53; 55; 57; 60; 62}}&\multicolumn{5}{c}{\makecell{Reverses \emph{RIC} I\textsuperscript{2}}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-9}
+ Dataset   & Obv & Obv\textsuperscript{-du} & Obv\textsuperscript{-du-lp} &  53 & 55 & 57     & 60       &  62          \\
+\midrule
+$\#$ Images        & $1434$    & $1135$    & $812$  &  $512$   & $122$    & $100$    & $478$    &  $220$       \\
+$\#$ Classes/dies  &   $297$   &   $297$   &  $269$ & $159$    & $35$      & $20$      & $162$    &  $54$        \\
+lp   &   $26\%$  &   $28\%$  &  --    & $25\%$   & $30\%$    & $20\%$    & $28\%$   &  $22\%$      \\
+\midrule
+FDR                & $0.067$  & $0.107$   & $0.019$ & $0.143$ & $0.235$    & $0.017$   & $0.093$  & $0.189$      \\
+Sensitivity        & $0.840$  & $0.795$   & $0.712$ & $0.695$ & $0.811$    & $0.710$   & $0.736$  & $0.682$      \\
+NMI     & $\mathbf{0.959}$ & $\mathbf{0.947}$& $\mathbf{0.949}$& $\mathbf{0.921}$& $\mathbf{0.883}$& $\mathbf{0.895}$& $\mathbf{0.936}$& $\mathbf{0.876}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}%
+
+
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[b]{\textwidth}
+    \includegraphics[width=\textwidth]{FigResultObvFinal}
+    \caption{Obverses: 297 dies.}
+    \label{Fig:Obv}
+\end{subfigure}
+\begin{subfigure}[b]{\textwidth}
+    \includegraphics[width=\textwidth]{FigResultRev60Final}
+    \caption{Reverses \emph{RIC} I\textsuperscript{2} 60: 162 dies.}
+    \label{Fig:Rev60}
+\end{subfigure}
+\caption{Sensitivities (optimal value one) and false discovery rates (optimal value zero) for all dies in the obverse and the largest reverse dataset. Right margin histograms summarize the frequencies of dies in the respective ranges. Bullet sizes represent class sizes, i.e., the number of images with which a die is represented in the dataset.}
+\label{Fig:FDR}
+\end{figure*}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Validation}\label{sec:GroundTruth} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The computational method presented in this article is able to dramatically reduce the time investment for large die studies. We illustrate this by describing briefly the visual verification process we conducted to establish the true die classification for the obverse sample.
+A brute-force visual analysis of the 1,434 obverse images would require over a million pairwise comparisons. With an accuracy of NMI 0.959, the number of comparisons required to validate the model's prediction results, and to modify them where necessary, was reduced to a fraction of this enormous amount. Validation and modification was done in the following two steps. 
+%
+First, to correct false discoveries, each estimated cluster with was inspected to identify potential images belonging to different classes that had been erroneously clustered together. Breaking-up such clusters yielded a total number of $\tilde{d}=505$
+(including singleton) clusters, each now containing only images of the same class. Second, to correct sensitivity imperfections, a representative image of a preferably well preserved coin was chosen from each of the clusters, and all representatives were compared to merge clusters belonging to the same die that had been missed by our method. Denoting by $d$ the true number of classes/dies, a simple combinatorial argument implies that the process of validation and potential merges requires at most $2d\tilde{d}-d^2-\tilde{d}^2/2-\tilde{d}/2$
+comparisons to identify the $\tilde{d}-d$ pairs that belong to the same class. In our sample, with $d=297$ and thus at most 84,000 comparisons, this corresponds to a reduction of at least $91.8\%$ from the number of comparisons one is confronted with in order to assess the entirety of all images directly.  In fact, this bound comes close to the number of comparisons necessary for visual validation of a perfect oracle prediction, requiring $d(d-1)/2$ comparisons.
+% - and corresponds to a reduction of $..\%$ from a brute-force visual die analysis. 
+The exact reduction amount depends on the order in which representative coins are considered, influencing when clusters are merged. We recommend to start visual verification with the badly preserved representatives, and to compare each to well preserved representatives first. Since the majority of coins contributing to sub-optimal sensitivity are badly preserved, this strategy requires fewer comparisons than the worst-case bound given above.
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparative evaluation with deep-learning method}\label{sec:comparison_Faucher} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We compared our method with the deep-learning based automatic die study method proposed in \cite{Faucher2024automatic}, which identifies matches between coin images using features extracted from the off-the-shelf deep neural network XFeat~\cite{xfeat2024}. Due to the limited availability of numismatic training data, such networks cannot easily be trained directly for die analysis. In \cite{Faucher2024automatic}, XFeat is therefore applied with weights pretrained on general computer vision datasets. Clustering is then performed via a general-purpose graph-clustering algorithm \cite{raghavan2007near}. Coins are considered as nodes of a graph, connected by an edge if the number of deep-learning derived matches exceeds a dataset-dependent global threshold. Each coin is initially assigned a unique label, after which the algorithm iteratively updates each label to the most common label among its neighbors.
+
+While \cite{Faucher2024automatic} reports that their method succeeds on the Greek coinage datasets Paphos~\cite{Faucher2017_tresorPaphos} and Tanis~\cite{Faucher2017_tresorTanis}, containing 2,484 and 295 coins respectively, we observed that it did not produce meaningful clusters on the Nero coins, which include a higher proportion of poorly preserved specimens.
+Moreover coin edges of Roman coins are in general less even than those of Greek coins.
+After confirming that the implementation available via github.com/ClementCornet/Auto-Die-Studies reproduces the reported results on a subset of Paphos, we applied it to two Nero reverse types and a subset of our obverses dataset. On the reverse dataset \emph{RIC} I\textsuperscript{2} 55 ($122$ coins, $35$ dies) the method essentially merged all clusters together, converging at only two clusters. On the reverse dataset \emph{RIC} I\textsuperscript{2} 62 ($220$ coins, $54$ dies), the method converged at $195$ clusters. On a subset of $392$ coins from the obverse dataset representing $82$ dies, the method resulted in $333$ clusters. In the latter two cases, most clusters contained different photographs of the same coin, and the approach was unable to group different coins struck from the same die.
+
+On the other hand, with an NMI of $0.967$, our method successfully clusters the Paphos coins of \cite{Faucher2024automatic}. This result used 160 GP-keypoints per coin. We applied the same clustering hyperparameters (mean cluster size 5 and variance $15$) as for our Nero obverse results, confirming robustness with respect to these parameter choices. The true cluster size mean and variance according to the labels provided in~\cite{Faucher2017_tresorPaphos} are $3.8$ and $20.9$, and we note that the coin images 1,541-1,560 are not provided in the source material. We did not run an experiment on the smaller Tanis dataset, as it is unclear how the subset of 295 coins on which results are reported in \cite{Faucher2024automatic} was chosen from the $463$ Tanis coins in~\cite{Faucher2017_tresorTanis}. While the Tanis dataset contains a larger proportion of poorly preserved coins than the Paphos, it appears that a subset of the best-preserved coins was likely selected for the results reported in \cite{Faucher2024automatic}.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparative evaluation against Riedones3D}\label{sec:comparison} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The Riedones3D dataset of Horache et al.~\cite{horache2021riedones3d} comprises of 3D-scans of a hoard find of 1,035 ancient Celtic coins. The coins were struck from a small number of dies, which is common for hoards of freshly minted coins that did not circulate much. Though the coins suffered from corrosion, they did not suffer from much wear because of their short circulation. As a result, 3D-scans can reveal very fine details. The supervised method introduced in~\cite{horache2021riedones3d} to cluster the 3D-scans by dies requires first a registration step, which, for ancient coins, is a sophisticated problem. Registration is not required by our method, and has not been performed for the results reported in this paper, though registration could improve the performance of our method, in particular for off-centre strikes. In \cite{horache2021riedones3d}, registration is based on deep convolutional autoencoder features \cite{Choy2019FCGF}, trained on %200 
+manually labelled and registered obverse scans.
+Pairwise dissimilarities are then derived from the features, before logistic regression is used to assign same-die probabilities for all pairs -- requiring a labelled training set. Clustering is based on a complete graph, with edge weights representing probabilities of adjacent coins to belong to the same die: Predictions are the connected components after thresholding edge weights at a universal value, which has to be learned from labelled examples of the data under consideration.
+Riedones3D contains 887 coins of the same obverse type, of which 599 were used for training and validation, while the test set comprised of 288 coins (14 classes). Of the reverse scans, 809 were used for training and validation, and 293 for testing (30 classes). Performances reported on the test sets are an Adjusted Rand Index (ARI) of $0.86$ (reverses), and $0.99$ (obverses). The ARI is the corrected-for-chance percentage of correct decisions made by the method as a binary classifier, here for predicting same-die and different-die pairs. 
+For comparison, our method achieved an ARI of $0.83$ on our obverses dataset (%$0.734$ on Obv\textsuperscript{-du}
+$0.73$ on Obv\textsuperscript{-du}). 
+The test sets on which the results in~\cite{horache2021riedones3d} are reported contain relatively few classes -- less than $5\%$ of the number of classes in our obverse dataset -- which can only be expected in exceptional hoard finds. A larger number of classes is likely to exhibit a greater variety of inter-class dissimilarities, % -- depending, say, on whether dies have been produced by the same engraver --
+making the choice of a universal threshold for graph-based clustering challenging. 
+The fact that only obverse scans have been used for training in the registration step could be a factor in the performance difference between obverse and reverse test sets in~\cite{horache2021riedones3d}. Moreover, the 200 labelled obverse scans used for registration training -- the preparation of which required two months of work -- consisted of over 2\,000 same-die pairs, which are crucial for training. %The authors report that the manual registration and labelling of these training obverses required two month of work. 
+For datasets with a larger number of often smaller sized classes, a substantially greater number of coins would be required to yield a comparable number of same-die pairs.
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparison of GP and ORB keypoints}\label{subsec:CADS}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure}[!t]
+\centering
+ \begin{subfigure}[b]{0.23\textwidth}
+\includegraphics[width=\textwidth]{53187_190_5_95GP_red}
+\caption{GP-keypoints}
+        \label{Fig:190GP}
+ \end{subfigure}
+ \begin{subfigure}[b]{0.23\textwidth}
+\includegraphics[width=\textwidth]{53187_190_5_95ORBstrongest}
+ \caption{ORB-keypoints}
+ \label{Fig:190ORB}
+ \end{subfigure}
+\caption{Visual comparison of 190 GP-keypoints  with the 190 strongest ORB-keypoints~\cite{rublee2011orb} for the same region of interest.
+ORB-keypoints accumulate where individual keypoints represent features at different scales according to the underlying Difference-of-Gaussians scheme.
+}
+\label{Fig:GPvsORB}
+\end{figure}
+
+
+
+The CADS software \cite{taylor2020computer} generates dendograms in an unsupervised manner, to support manual hierarchical clustering of coin images for die analysis. By examining the branches of the %tree-like
+dendogram, researchers have to decide whether coins with shared features were struck from the same die. In this sense, CADS is a pre-sorting tool suggesting groups of coins with a higher chance to belong to the same die, rather than a method for largely automating the process of die analysis.
+Moreover, in contrast to our method, CADS derives similarity scores for image pairs via off-the-shelf keypoint extraction tools, utilizing ORB~\cite{rublee2011orb}, a further development of the Scale Invariant Feature Transform (SIFT)~\cite{tareen2018comparative}.
+In analogy to our pre-matching step, CADS uses the Hamming distances of keypoint descriptor vectors to match the ORB-keypoints for each image pair and to calculate a similarity score by averaging the Hamming distances of up to twenty strongest matches. Yet, ORB and related Difference-of-Gaussian based methods are not specifically designed for die analysis, but rather for applications such as object recognition, tracking or registration. %e.g. for identifying a face in a crowd.
+Consequently, ORB generates many close-by keypoints that refer to a feature at different scales, for instance corner points or centres of blobs of an object to be detected in photographs taken from greatly varying distances or angles, and does not place keypoints at coarse arcs or line segments. By contrast, the GP detects spacially balanced keypoints, and avoids keypoints that would be redundant in a die study application (Fig.~\ref{Fig:GPvsORB}). As a result,
+GP-keypoint positions are perceptually consistent with the relevant visual content of the images, and the number of matched keypoints can provide valuable information for the dissimilarity assessment. Fig.~\ref{Fig:matchComparison} illustrates low-distortion matchings for same- and different-die coin pairs from GP, respectively ORB, candidate keypoints. 
+
+The comparison also serves as an ablation of the feature-extraction stage. The Bayesian distance microclustering algorithm we build on~\cite{natarajan2021repulsion} was developed with die analysis among its intended applications; in practise, however, clustering coins by dies did not succeed for realistic large samples containing worn and damaged coins when off-the-shelf Difference-of-Gaussian keypoints (such as ORB or SIFT) were used. Replacing the GP-keypoints, while keeping the rest of the pipeline fixed, yields markedly less semantically consistent matches that do not enable the microclustering algorithm to succeed. The custom GP-keypoint construction is therefore most crucial to the success of the overall method.
+
+
+
+
+
+
+
+\begin{figure}[!t]
+     \centering
+     \begin{subfigure}[b]{0.49\columnwidth}
+         \centering
+         \includegraphics[width=\textwidth]{53_044_385matchedGP}
+         %%Note:first displayed coin is actually 53;187, which is a different photo of 53;044
+         \caption*{GP, same-die.}
+         %\label{fig:SameGP}
+     \end{subfigure}
+     \begin{subfigure}[b]{0.49\columnwidth}
+         \centering
+         \includegraphics[width=\textwidth]{53_012_109matchedGP}
+         \caption*{GP, different-die.}
+         %\label{fig:DiffGP}
+     \end{subfigure}
+     
+     
+     \begin{subfigure}[b]{0.49\columnwidth}
+         \centering
+         \includegraphics[width=\textwidth]{53_044_385matchedORBstrongest}
+         \caption*{ORB, same-die.}
+         %\label{fig:SameORB}
+     \end{subfigure}
+     \begin{subfigure}[b]{0.49\columnwidth}
+         \centering
+         \includegraphics[width=\textwidth]{53_012_109matchedORBstrongest}
+         \caption*{ORB, different-die.}
+         %\label{fig:DiffORB}
+     \end{subfigure}
+%     \begin{subfigure}[b]{0.45\textwidth}
+%         \centering
+%        \includegraphics[width=\textwidth]{figures/53;044_385matchedORBuniform}
+%         \caption{ORB, same die.}
+%         \label{fig:SameORB}
+%     \end{subfigure}
+%     \hspace{0.25cm}
+%     \begin{subfigure}[b]{0.45\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{figures/53;012_109matchedORBuniform}
+%         \caption{ORB, different dies.}
+%         \label{fig:DiffORB}
+%     \end{subfigure}
+\caption{Illustration of keypoints after matching for same-die and different-die obverse pairs. For each pair, 
+190 candidate GP-keypoints (respectively the strongest 190 ORB-keypoints) per image were provided as input for to the matching step over the same circular region of interest. Only the keypoints that survive matching and geometric filtering (i.e., the $n_{ij}$ retained pairs of Sec.~\ref{subsec:DistAndCluster}) are drawn, with corresponding keypoints in the two images shown in the same colour. Consequently, only a small fraction of the 190 candidates is visible, and markedly fewer points remain for the different-die pair than for the same-die pair -- a difference that is itself informative for the dissimilarity score. The full set of 190 candidate keypoints before matching are shown in Fig.~\ref{Fig:GPvsORB}.  
+We observed that providing more ORB-keypoints resulted in more matches among same-die pairs, but did not improve semantic consistency of matches between different-die pairs.
+} 
+\label{Fig:matchComparison}
+\end{figure}
+
+
+
+\section{Discussion}\label{Sec:Discussion}
+
+
+
+
+
+In this work we introduced a method for automated partitioning of images of ancient coinages by the dies used for striking --  an unsupervised clustering problem involving intricate and difficult to distinguish images,  generally including many poorly preserved or heavily worn, semantically challenging specimens. Our method uses pairwise dissimilarities derived from Gaussian process-based keypoints that enable the use of Bayesian distance microclustering. The re-weighted Gaussian process covariance structure corresponds to a convolution of coin relief edge information to iteratively select maximally informative keypoint locations. The performance of our method on a dataset of 2,868 images of obverses and reverses of 1,135 Roman denarii demonstrates its potential for research in numismatics and ancient history. Current deep-learning–based methods are unable to cluster the denarii dataset, which we provide as a benchmark that reflects the challenges of Roman coinage.
+
+In a manual die study, every coin requires repeated comparisons to all other coins in the collection, or at least to a representative from every already identified die. Datasets of comparable size to the one considered in this article are thus infeasible for manual die studies, as the number of visual comparisons required to cluster the coins scales at best quadratically with the total number of coins.
+The decrease in required comparisons translates to saving several thousand hours of manual work. Visual validation mostly involved corrections for images of low-quality or badly preserved coins. For samples of coins with overall preservation grades comparable to our dataset, this reduces the time investment to a small fraction necessary for a manual die study -- in our experiment by at least $91.8\%$. These results make large-scale die studies feasible, and thus an important historical tool widely available and generally applicable.
+The time reduction allowed for the completion of the validation process within a few days -- enough time to develop a familiarity with the material, which allowed for an analysis of hands, styles, graffiti and other markings. The method presented here will thus allow researchers to spend more time on numismatic and art-historical analysis, in addition to providing information about the minting process through die combination diagrams (Fig.~\ref{Fig:dld}), or mint output through statistical analysis of resulting frequencies with which dies are represented in the coin sample (Fig.~\ref{Fig:freqchart}).
+
+We emphasize that the final die attribution still rests on expert validation and correction of predicted clusters, as described in Sec.~\ref{sec:GroundTruth}, and that is by design. Definitive die identification is a scholarly judgement, and high confidence historical attributions and conclusions drawn from them require domain expert oversight. Our framework should therefore be understood as apowerful tool that enables previously infeasible research -- reorganizing an intractable all-pairs comparison into the verification of a much smaller number of high-quality candidate clusters -- rather than as a replacement of the numismatist. Since the validation effort using our method scales with the number of predicted clusters rather than with the number of images, and because high sensitivity and low false discovery rate keep the predicted clusters close to the true dies, improvements in clustering accuracy translate directly into less expert work, while leaving the final scholarly judgement in human hands.
+
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{dldNeroDenarii64-66}
+\caption{Die combination diagram linking ca.\,$70\%$ of the dies studied in this article: Vertices represent obverse dies (circles) and reverse dies (triangles). An obverse and reverse die are connected by an edge if they have been used to strike a coin in the sample. The structure of large die combination diagrams can provide new insights into questions of chronology, die lifetimes, or mint organization.}
+\label{Fig:dld}
+\end{figure}
+
+
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{FrequencyChart_noBM} %British museum excluded
+\caption{Frequency chart for the obverse dataset:
+Estimates for the total number of dies used to mint a series of ancient coins can be inferred from number of dies with respective coin frequencies observed in the sample. 
+The predicted total number of dies used to mint an issue can serve as a proxy to estimate the total number of minted coins \cite{esty1986estimation,esty2011geometric}. }
+\label{Fig:freqchart}
+\end{figure}
+
+ 
+
+\backmatter
+\section*{Declarations}
+%Conflict of interest/Competing interests: 
+The authors declare no competing financial or non-financial interests.
+
+% Coin images are reproduced courtesy of the auction houses and public collections listed in Appendix~\ref{permissions}. The supplementary catalogue provides the die analysis for all coins and includes links to the images used in this article, hosted on openly accessible web pages maintained by CoinArchives and public collections. Numerical grayscale representations of all coin images used for computational analysis, together with the code used for dissimilarity calculation and clustering, will be available at (links to be provided upon publication).
+
+
+
+\section*{Data availability}
+
+The supplementary catalogue provides the die analysis for all coins and includes links to the images used in this article, hosted on openly accessible web pages maintained by CoinArchives and public collections. Numerical grayscale representations of all coin images used for computational analysis,  are available at ..
+
+
+\section*{Code availability}
+
+Code used for dissimilarity calculation and clustering available at ..
+
+\section*{Acknowledgements}
+
+No funding was received for this research.
+
+%%===========================================================================================%%
+%% If you are submitting to one of the Nature Portfolio journals, using the eJP submission   %%
+%% system, please include the references within the manuscript file itself. You may do this  %%
+%% by copying the reference list from your .bbl file, paste it into the main manuscript .tex %%
+%% file, and delete the associated \verb+\bibliography+ commands.                            %%
+%%===========================================================================================%%
+
+\bibliography{sn-bibliography}% common bib file
+%% if required, the content of .bbl file can be included here once bbl is generated
+%%\input sn-article.bbl
+
+
+
+\clearpage
+
+\begin{appendices}
+\section{}\label{App}
+
+\emph{Details of the pre-processing step.} Each image was cropped to the coin and rescaled to the fixed height of 380 pixels (the mean height over the dataset) keeping aspect ratio. TV-denoising was performed using \texttt{adaptTVdenoise.m} with target ratio $0.8$ in its first and $0.7$ in its second application. Contrast enhancement was performed using \texttt{adapthisteq.m} with CLAHE clip limit $0.001$.
+
+\begin{table*}[!t]
+\caption{Sensitivity to prior hyper-parameters representing cluster size expectation $\mu$ and variance $\nu$ ($\nu=2.4\mu$ except for results in the last column, 500\,000 MCMC iterations, half of them burn-in, thinning to every tenth iteration).
+Performance results are stable, increasing $\mu$ will eventually result in overall higher sensitivity and lower FDR (in the sense of Sec.~\ref{Sec:Results}), as estimated total number of clusters will start to decrease.
+}
+\label{tab:sen}
+\centering
+\ra{1.2}
+\begin{tabular}[h]{@{}lccccc@{}}\toprule % @{} removes space to vertical edges
+        & $\mu=4$ & $\mu=5$       & $\mu=6$     & $\mu=7$        & $\mu=6$, $\nu=1.5\mu$\\
+\midrule
+NMI          & $0.951$ & $0.945$   & $0.957$ & $0.943$    & $0.953$\\
+Sens         & $0.789$ & $0.817$   & $0.838$ & $0.855$    & $0.846$\\
+FDR          & $0.066$ & $0.149$   & $0.089$ & $0.211$    & $0.135$\\
+
+\bottomrule
+\end{tabular}
+\end{table*}% 
+
+
+\begin{figure}[h]
+\caption{Variability in images of the same coin: Auction lots advertising the same specimen in different years, with photographs taken with different lighting and published in different resolution. In addition, the displayed obverse acquired cabinet toning between 2003 and 2018, which is not visible in the 2019 photograph.}
+\label{Fig:Identicals}
+\centering
+\subcaptionbox{2003\label{Fig:2a}}{\includegraphics[width=0.32\columnwidth]{Identicals_2003}}
+\subcaptionbox{2018\label{Fig:2b}}{\includegraphics[width=0.32\columnwidth]{Identicals_2018}}
+\subcaptionbox{2019\label{Fig:2c}}{\includegraphics[width=0.32\columnwidth]{Identicals_2019}}
+\end{figure}
+
+
+
+\begin{figure}[h]
+\caption{Die combinations transcending \emph{RIC} classifications: Three denarii struck from one obverse die and three reverse dies with different designs. The mint of Rome routinely combined a single obverse die with reverse dies of different numismatic types. As a result, obverse dies would be over-counted if studied by the reverse-type based \emph{RIC} numbers.}
+\label{Fig:Reverses}
+\centering
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 53}{\includegraphics[width=0.32\columnwidth]{RIC_I2_53}}
+%\hfill
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 60}{\includegraphics[width=0.32\columnwidth]{RIC_I2_60}}
+%\hfill
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 62}{\includegraphics[width=0.32\columnwidth]{RIC_I2_62}}
+\end{figure}
+
+
+
+
+
+
+
+
+
+\begin{figure*}[h]
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 53}{\includegraphics[width=\textwidth]{FigResultRev53final}}
+
+ \vspace{2em}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 55}{\includegraphics[width=0.49\textwidth]{FigResultRev55final}}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 57}{\includegraphics[width=0.49\textwidth]{FigResultRev57final}}
+
+ \vspace{2em}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 62}{\includegraphics[width=\textwidth]{FigResultRev62final}}
+\caption{
+Sensitivities (optimal value one) and false discovery rates (optimal value zero) for all dies of the datasets \emph{RIC} I\textsuperscript{2} 53; 55; 57; 62. Right margins summarize the frequencies of dies in the respective ranges. Bullet sizes represent class sizes, i.e., the number of images with which a die is represented in the dataset.
+}
+\label{Fig:FDRrest}
+\end{figure*}
+
+
+
+
+
+
+
+
+
+\clearpage
+
+\section{}\label{permissions}
+
+
+Coin images are reproduced with kind permission by the collections, auction houses and photographers listed below. 
+Order in figures and subfigures is left-to-right, top-to-bottom.
+
+
+\begin{table}[h]
+\label{table:copyrights}
+\centering
+\resizebox{\columnwidth}{!}{
+\ra{1.2}
+\begin{tabular}[h]{@{}llp{9.1cm}@{}}
+\toprule % @{} removes space to vertical edges
+Fig.~\ref{Fig:DifferentOrSame}  
+&(a)		&   Tauler \& Fau -  Auction 50, Lot 195\\
+&(b)			&   Auktionshaus H. D. Rauch GmbH - E-Auction 23, Lot 2150\\
+&(c)		&   Gerhard Hirsch Nachfolger - Auction 298, Lot 546\\
+&(d)		&   Bertolami Fine Arts - ACR Auctions - Auction 12, Lot 670\\
+\midrule
+Fig.~\ref{Fig:SimilarDies}
+&&    	Bruun Rasmussen - Auction 852, Lot 5355\\
+&&		Nudelman Numismatica - CIP Invest Ltd - Auction 10, Lot 26\\
+&&		Nomos -  Auction 2, Lot 173\\
+&&		Jesus Vico S.A. - Online Auction 8, Lot 197\\
+%&e)&	53;102	&	Bertolami Fine Arts - ACR Auctions- Auction 16, Lot 487\\
+%&f)&	60;127	&	Münzzentrum Rheinland - Auction 168, Lot 431\\
+\midrule
+Fig.~\ref{Fig:ReverseMotifs} 
+&	&	Auktionshaus H. D. Rauch GmbH -  Auction 99, Lot 115\\
+&	&	Numismatica Ars Classica - Auction 106, Lot 897\\
+&	&	Numismatica Ars Classica -  Auction 62, Lot 2023\\
+&	&	Harlan J. Berk, Ltd - Buy or Bid Sale 193, Lot 282\\
+&	&	Classical Numismatic Group -  Auction 111, Lot 668\\
+&	&	Emporium Hamburg - Auction 79, Lot 255\\
+%&&	55;011	&	British Museum, R.9906 \\
+%&& 55;064   &   Gorny \& Mosch - Auction 108, Lot 1716 \\
+&   &   Nomisma S.p.a. - Auction 47, Lot 136 \\
+&	&	Nomisma S.p.a. - Auction 47, Lot 137\\
+&	&	American Numismatic Society 1995.11.1577\\
+&	&	Numismatik Lanz München - Auction 109, Lot 314\\ %formerly:British Museum BNK, R.251\\
+\midrule
+Fig.~\ref{Fig:badcoins}
+&&		American Numismatic Society 1956.127.3\\
+&&		Classical Numismatic Group - Electronic Auction 327, Lot 908\\
+%Dr. Busso Peus Nachfolger - Auction 401, Lot 493\\
+&&		Dix Noonan Webb Ltd - 22 Oct 2009 Auction - Sale DC1, Lot 59\\
+%&&	62;166	&	Jean Elsen \& ses Fils S.A.-  Auction 95, Lot 366\\
+%&&	60;468	&	\EM{VAuctions - Auction 317, Lot 456}	\\
+&&		Classical Numismatic Group - Electronic Auction 390, Lot 476\\
+&&      Jean Elsen \& ses Fils S.A. - Auction 95, Lot 366\\
+&&		Tauler \& Fau - Auction 2, Lot 239\\
+&&		Auktionshaus Felzmann - Auction 163, Lot 20155\\
+&&		Bruun Rasmussen - Online Auction 2027, Lot 5033\\
+\midrule
+Fig.~\ref{Fig:CoinPreservation}
+&(a)	&	Numismatik Lanz München - Auction 125, Lot 676\\
+&(b)	&	Roma Numismatics Ltd - E-Sale 41, Lot 694\\
+&(c)	&	Münzkabinett Wien, 785 RÖ 87969\\
+\midrule 
+Fig.~\ref{ImageToLMPrior}/\ref{Fig:GPvsORB}
+&&	Classical Numismatic Group - Triton XX, Lot 673 \\
+\midrule
+Fig.~\ref{Fig:PredExpl2}
+&(a)&	Gorny \& Mosch Giessener Münzhandlung -  Auction 126, Lot 2275\\
+%&&	62;012	&	British Museum 1912,0710.5 \\
+&&		Roma Numismatics Ltd -  E-Sale 66, Lot 882\\
+&&		Fritz Rudolf Künker GmbH \& Co. KG - Auction 326, Lot 1329\\
+&&		Jesus Vico S.A. -  Online Auction 5, Lot 92\\
+&&		Jean Elsen \& ses Fils S.A. -  Auction 103, Lot 144\\
+&(b)&	Münzkabinett Berlin 18220746 \\
+&&  	Noble Numismatics Pty Ltd -  Auction 116, Lot 4544 \\
+&(c)&	Auktionshaus Münzhandlung Sonntag - Auction 3, Lot 118\\	
+&&		Classical Numismatic Group - Electronic Auction 457, Lot 255\\
+&&		Naville Numismatics Ltd - Auction 58, Lot 511\\
+&&		Gorny \& Mosch -  Auction 147, Lot 1996\\
+&&		Solidus Numismatik -  Online Auction 7, Lot 223\\
+&&		Numismatik Naumann -  Auction 53, Lot 698\\
+&&		Gorny \& Mosch - Auction 208, Lot 1992\\
+&&		Auktionshaus H. D. Rauch GmbH -Auction 90, Lot 351\\
+&&		Numismatik Naumann - Auction 73, Lot 463\\
+\midrule
+\end{tabular}
+}
+\end{table}%
+
+
+
+
+\begin{table}[h]
+\vspace{-1.1cm}
+\centering
+\resizebox{\columnwidth}{!}{
+\ra{1.2}
+\begin{tabular}[h]{@{}llp{9.1cm}@{}}
+\midrule % @{} removes space to vertical edges
+%\vspace{1.755cm}
+%\end{tabular}
+%\begin{tabular}[h]{@{}lccl@{}}\midrule % @{} removes space to vertical edges
+Fig.~\ref{Fig:PredExplMixes}
+%% Folder 53;518...
+&(a)&      Gorny \& Mosch Giessener Münzhandlung - Auction 152, Lot 2034\\
+&& 		Numismatik Naumann -  Auction 70, Lot 390\\
+&&		Heidelberger Münzhandlung Herbert Grün e.K.  - Auction 66, Lot 109\\
+&&  	Auktionshaus Gärtner GmbH \& Co.\ KG - Auction 32, Lot 34451\\
+&&		Áureo \& Calicó - Auction 247, Lot 1026\\
+&&		Gerhard Hirsch Nachfolger - Auction 271, Lot 2249\\
+&&		Roma Numismatics Ltd - E-Sale 46, Lot 550\\
+&&		Inasta - Auction 11, Lot 291\\
+&& 		Stephen Album Rare Coins - Auction 35, Lot 511\\
+&&		Inasta - Auction 58, Lot 684\\
+&&		Inasta - Auction 12, Lot 711\\
+%%
+&(c)&   Leu Numismatik AG - Auction 5, Lot 336\\
+&&    Auktionshaus H. D. Rauch GmbH -  Auction 99, Lot 115\\
+&&    Numismatica Ars Classica -  Auction 52, Lot 349\\
+&&    Münzkabinett Berlin 18220747\\
+%%
+&(d)&    Münzsammlung, Albert-Ludwigs-Universität, Freiburg 00704\\
+&&     Classical Numismatic Group - Electronic Auction 105, Lot 150\\
+&&     Classical Numismatic Group - Electronic Auction 182, Lot 213\\
+&&     Auktionshaus H. D. Rauch GmbH - E-Auction 20, Lot 261\\
+%%
+&(e)&    Savoca Numismatik GmbH \& Co. KG - Special Auction 79, Lot 507\\
+&&    Auktionshaus H. D. Rauch GmbH - Auction 77, Lot 378\\
+&&    Classical Numismatic Group - Electronic Auction 459, Lot 459\\
+%%
+&(f)&   Münzkabinett Berlin 18220718\\
+&&    Auktionshaus H. D. Rauch GmbH - Summer Auction 2007, Lot 375\\
+&&    Classical Numismatic Group - Electronic Auction 313, Lot 216\\
+&&    Classical Numismatic Group - Auction 105, Lot 826\\
+%%
+&(g)&	Aurea Numismatika - Auction 13, Lot 319\\
+&&		Gorny \& Mosch Giessener Münzhandlung - Auction 165, Lot 1857\\
+&&		Roma Numismatics Ltd - E-Sale 26, Lot 655\\
+&&		Classical Numismatic Group -  Auction 88, Lot 1244\\
+&&		Numismatica Ars Classica -  Auction 46, Lot 997\\
+&&		Gorny \& Mosch - Auction 118, Lot 2059\\
+%%
+&(h)&    Roma Numismatics Ltd -  E-Sale 61, Lot 643\\
+&&    Auktionen Münzhandlung Sonntag  - Auction 28, Lot 20\\
+&&    Noble Numismatics Pty Ltd  - Auction 123, Lot 3339\\
+&&    Savoca Numismatik GmbH \& Co. KG - Auction 16, Lot 435\\
+&&    Auktionshaus H. D. Rauch GmbH - E-Auction 20, Lot 263\\
+&&    Classical Numismatic Group - Auction 102, Lot 875\\
+&&    Tauler \& Fau - Auction 55, Lot 5323\\
+&&    Münzkabinett Berlin 18220715\\
+%%
+&(i)&     Gorny \& Mosch Giessener Münzhandlung -  Auction 108, Lot 1714\\
+%&(a)&53;079	&	Jean Elsen \& ses Fils S.A. - Auction 94, Lot 694\\
+%&&	53;297	&	Fritz Rudolf Künker GmbH \& Co. KG - eLive Auction 37, Lot 136\\
+%&&	53;523	&	Gerhard Hirsch Nachfolger - Auction 293, Lot 2655\\
+%&&	55;118	&	Fritz Rudolf Künker GmbH \& Co. KG - Auction 94, Lot 1847\\
+%&&	53;097	&	Auktionshaus H. D. Rauch GmbH - Auction 85, Lot 403\\
+%&&	53;339	&	Nomisma S.p.a. - Auction 58, Lot 230\\
+%&&	55;029	&	Auktionen Münzhandlung Sonntag -  Auction 25, Lot 24\\
+%&&	60;247	&	Cayón Numismática - Online Auction 12, Lot 8\\
+%&(b)&60;032  &	Münzen \& Medaillen Deutschland GmbH - Auction 46, Lot 701\\
+%&&	60;435	&	Aurea Numismatika - Auction 21, Lot 405\\
+%&&	60;492	&	Numismatik Naumann - Auction 11, Lot 496\\
+%&&	60;080	&	Münzzentrum Rheinland - Auction 176, Lot 416\\
+%&(c)&53;010	&	Museu de Prehistòria de València, No. 36004\\
+%&&	60;233	&	Museu de Prehistòria de València, No. 36006\\
+%&&	60;175	&	Jean Elsen \& ses Fils S.A. - Auction 103, Lot 143\\
+%&(d)&60;232  &		Museu de Prehistòria de València, No. 36007\\
+%&&	60;100	&	Leu Numismatik AG - Auction 86, Lot 777\\
+%&&	60;393	&	Inasta - Auction 61, Lot 340\\
+%&&	60;106	&	Fritz Rudolf Künker GmbH \& Co. KG - Auction 262, Lot 7958\\
+%&(e)&53;110	&	Leu Numismatik AG - Web Auction 11, Lot 1646\\
+\midrule
+Fig.~\ref{Fig:matchComparison}
+&&	Classical Numismatic Group - Triton XX, Lot 673 \\
+%&&\EM{53;197}	&	Bertolami Fine Arts - ACR Auctions - Auction 24, Lot 639\\
+&&	Auktionshaus H. D. Rauch GmbH - E-Auction 12, Lot 380\\
+&&	Münzkabinett Berlin 18220712\\
+&&	Jesus Vico S.A. -  Auction 156, Lot 477\\
+\midrule
+Fig.~\ref{Fig:Identicals} 
+&(a)&	Classical Numismatic Group - Triton VI, Lot 822\\
+&(b)&	Roma Numismatics Ltd -  Auction XVI, Lot 679\\
+&(c)&	Roma Numismatics Ltd - Auction XVIII, Lot 1100\\
+\midrule
+Fig.~\ref{Fig:Reverses}
+&(a)&	Dr. Busso Peus Nachfolger - Auction 378, Lot 454\\
+&(b)&	Harlan J. Berk, Ltd - Buy or Bid Sale 206, Lot 201\\
+&(c)&	Gorny \& Mosch Giessener Münzhandlung - Auction 180, Lot 367\\
+\bottomrule
+\end{tabular}
+}
+\end{table}%
+
+
+
+
+
+
+\end{appendices}
+
+
+
+
+
+
+
+
+\end{document}

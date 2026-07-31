@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+% --- Custom configuration for labeling ---
+\renewcommand{\figurename}{Supplementary Figure}
+\renewcommand{\tablename}{Supplementary Table}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+
+\title{Supplementary Information: Unsupervised Statistical Learning for Die Analysis in Ancient
+Numismatics}
+\author{Andreas Heinecke,
+Emanuel Mayer,
+Abhinav Natarajan,
+Adi Singhania}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\emph{Details of the pre-processing step.} Each image was cropped to the coin and rescaled to the fixed height of 380 pixels (the mean height over the dataset) keeping aspect ratio. TV-denoising was performed using \texttt{adaptTVdenoise.m} with target ratio $0.8$ in its first and $0.7$ in its second application. Contrast enhancement was performed using \texttt{adapthisteq.m} with CLAHE clip limit $0.001$.
+
+% --- Figures ---
+\begin{figure}[h]
+\caption{Variability in images of the same coin: Auction lots advertising the same specimen in different years, with photographs taken with different lighting and published in different resolution. In addition, the displayed obverse acquired cabinet toning between 2003 and 2018, which is not visible in the 2019 photograph.
+{\fontsize{6pt}{7pt}\selectfont (Image credits: Classical Numismatic Group, Roma Numismatics Ltd, Roma Numismatics Ltd)}}
+\label{Fig:Identicals}
+\centering
+\subcaptionbox{2003\label{Fig:2a}}{\includegraphics[width=0.32\columnwidth]{Identicals_2003}}
+\subcaptionbox{2018\label{Fig:2b}}{\includegraphics[width=0.32\columnwidth]{Identicals_2018}}
+\subcaptionbox{2019\label{Fig:2c}}{\includegraphics[width=0.32\columnwidth]{Identicals_2019}}
+\end{figure}
+
+
+\begin{figure}[h]
+\caption{Die combinations transcending \emph{RIC} classifications: Three denarii struck from one obverse die and three reverse dies with different designs. The mint of Rome routinely combined a single obverse die with reverse dies of different numismatic types. As a result, obverse dies would be over-counted if studied by the reverse-type based \emph{RIC} numbers. {\fontsize{6pt}{7pt}\selectfont (Image credits: Dr.\ Busso Pess Nachfolger, Harlan J.\ Berg, Gorny \& Mosch)}}
+\label{Fig:Reverses}
+\centering
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 53}{\includegraphics[width=0.32\columnwidth]{RIC_I2_53}}
+%\hfill
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 60}{\includegraphics[width=0.32\columnwidth]{RIC_I2_60}}
+%\hfill
+\subcaptionbox{\emph{RIC} I\textsuperscript{2} 62}{\includegraphics[width=0.32\columnwidth]{RIC_I2_62}}
+\end{figure}
+
+
+\begin{figure}[h]
+\caption{
+Sensitivities (optimal value one) and false discovery rates (optimal value zero) for all dies of the datasets \emph{RIC} I\textsuperscript{2} 53; 55; 57; 62. Right margins summarize the frequencies of dies in the respective ranges. Bullet sizes represent class sizes, i.e., the number of images with which a die is represented in the dataset.
+}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 53}{\includegraphics[width=\textwidth]{FigResultRev53final}}
+
+ \vspace{2em}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 55}{\includegraphics[width=0.49\textwidth]{FigResultRev55final}}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 57}{\includegraphics[width=0.49\textwidth]{FigResultRev57final}}
+
+ \vspace{2em}
+\subcaptionbox*{Reverses \emph{RIC} I\textsuperscript{2} 62}{\includegraphics[width=\textwidth]{FigResultRev62final}}
+\label{Fig:FDRrest}
+\end{figure}
+
+
+
+% --- Tables ---
+\begin{table*}[!t]
+\caption{Sensitivity to prior hyper-parameters representing cluster size expectation $\mu$ and variance $\nu$ ($\nu=2.4\mu$ except for results in the last column, 500\,000 MCMC iterations, half of them burn-in, thinning to every tenth iteration).
+Performance results are stable, increasing $\mu$ will eventually result in overall higher sensitivity and lower FDR (in the sense of Sec.~\ref{Sec:Results}), as estimated total number of clusters will start to decrease.
+}
+\label{tab:sen}
+\centering
+\begin{tabular}[h]{@{}lccccc@{}}\toprule % @{} removes space to vertical edges
+        & $\mu=4$ & $\mu=5$       & $\mu=6$     & $\mu=7$        & $\mu=6$, $\nu=1.5\mu$\\
+\midrule
+NMI          & $0.951$ & $0.945$   & $0.957$ & $0.943$    & $0.953$\\
+Sens         & $0.789$ & $0.817$   & $0.838$ & $0.855$    & $0.846$\\
+FDR          & $0.066$ & $0.149$   & $0.089$ & $0.211$    & $0.135$\\
+
+\bottomrule
+\end{tabular}
+\end{table*}% 
+
+
+\end{document}

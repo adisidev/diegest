@@ -1,0 +1,16 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+% 2 columns total, spanning 1.0\textwidth.
+% @{} removes start/end margins. 
+% @{\extracolsep{\fill}} distributes space equally between the columns.
+\begin{tabular*}{\textwidth}{@{} c @{\extracolsep{\fill}} c @{}}
+    \includegraphics[width=0.45\textwidth]{53187_190_5_95GP_red} & 
+    \includegraphics[width=0.45\textwidth]{53187_190_5_95ORBstrongest} \\[0.5em]
+    (a) GP-keypoints & (b) ORB-keypoints
+\end{tabular*}
+
+\end{document}

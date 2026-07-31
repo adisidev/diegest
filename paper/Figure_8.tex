@@ -1,0 +1,46 @@
+\documentclass[preview, border=5pt]{standalone}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage[landscape]{geometry}
+
+\begin{document}
+
+\begin{figure}
+    \centering
+    
+    % Die 1 (Left block)
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.48\columnwidth]{55_060} \hfill \includegraphics[width=0.48\columnwidth]{62_019} \\
+        \includegraphics[width=0.48\columnwidth]{62_021} \hfill \includegraphics[width=0.48\columnwidth]{62_035} \\
+        \includegraphics[width=0.48\columnwidth]{62_143}
+        \caption{Die 1}
+    \end{subfigure}
+    \hfill
+    % Vertical rule
+    \vrule width 0.4pt
+    \hfill
+    % Die 2 (Middle block)
+    \begin{subfigure}[b]{0.15\textwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{55_010} \\
+        \vspace{0.5em}
+        \includegraphics[width=\columnwidth]{53_173err}
+        \caption{Die 2}
+    \end{subfigure}
+    \hfill
+    % Vertical rule
+    \vrule width 0.4pt
+    \hfill
+    % Die 3 (Right block)
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.3\columnwidth]{55_073} \includegraphics[width=0.3\columnwidth]{55_086} \includegraphics[width=0.3\columnwidth]{55_101} \\
+        \includegraphics[width=0.3\columnwidth]{57_022} \includegraphics[width=0.3\columnwidth]{57_038} \includegraphics[width=0.3\columnwidth]{57_044} \\
+        \includegraphics[width=0.3\columnwidth]{55_040} \includegraphics[width=0.3\columnwidth]{62_123} \includegraphics[width=0.3\columnwidth]{62_038}
+        \caption{Die 3}
+    \end{subfigure}
+    
+\end{figure}
+
+\end{document}

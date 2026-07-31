@@ -1,0 +1,60 @@
+\documentclass[preview, border=5pt]{standalone}
+\usepackage{graphicx,amsmath,bm}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage[landscape]{geometry}
+\usepackage[justification=centering]{subcaption}
+
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bxi}{\boldsymbol\xi}
+
+\begin{document}
+
+% Wrap the subfigures in a figure environment to satisfy the subcaption package
+\begin{figure}
+    \centering
+    
+    % Row 1
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=0.45\textwidth]{GPconstruction_53_187}
+        \includegraphics[width=0.45\textwidth]{original1processed}
+        \caption{Raw and pre-processed obverse.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=0.45\textwidth]{53187weights}
+        \includegraphics[width=0.45\textwidth]{53187priorcovs}
+        \caption{Laplace filtering $\omega$ and re-weighted covariance  matrix $\bSigma_1$  \\ restricted to circular region of interest.}
+    \end{subfigure}
+    
+    \vspace{0.2cm}
+    
+    % Row 2
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=0.45\textwidth]{none}
+        \includegraphics[width=0.45\textwidth]{oneGP}
+        \caption{$\widetilde{\bSigma}_{10}$ and choice of keypoint $\bxi_{10}$.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=0.45\textwidth]{one}
+        \includegraphics[width=0.45\textwidth]{twoGP}
+        \caption{$\widetilde{\bSigma}_2$ and choice of keypoint $\bxi_2$.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=0.45\textwidth]{nine}
+        \includegraphics[width=0.45\textwidth]{tenGP}
+        \caption{$\widetilde{\bSigma}_{10}$ and choice of keypoint $\bxi_{10}$.}
+    \end{subfigure}
+\end{figure}
+
+\end{document}

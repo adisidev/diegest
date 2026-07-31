@@ -1,0 +1,627 @@
+%Version 3.1 December 2024
+% See section 11 of the User Manual for version history
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Please do not use \input{...} to include other tex files.       %%
+%% Submit your LaTeX manuscript as one .tex document.              %%
+%%                                                                 %%
+%% All additional figures and files should be attached             %%
+%% separately and not embedded in the \TeX\ document itself.       %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%\documentclass[referee,sn-basic]{sn-jnl}% referee option is meant for double line spacing
+
+%%=======================================================%%
+%% to print line numbers in the margin use lineno option %%
+%%=======================================================%%
+
+%%\documentclass[lineno,pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%=========================================================================================%%
+%% the documentclass is set to pdflatex as default. You can delete it if not appropriate.  %%
+%%=========================================================================================%%
+
+%%\documentclass[sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+
+%%Note: the following reference styles support Namedate and Numbered referencing. By default the style follows the most common style. To switch between the options you can add or remove Numbered in the optional parenthesis. 
+%%The option is available for: sn-basic.bst, sn-chicago.bst%  
+ 
+%%\documentclass[pdflatex,sn-nature]{sn-jnl}% Style for submissions to Nature Portfolio journals
+%%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[pdflatex,sn-mathphys-num, iicol]{sn-jnl}% Math and Physical Sciences Numbered Reference Style
+%%\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}% Math and Physical Sciences Author Year Reference Style
+%%\documentclass[pdflatex,sn-aps]{sn-jnl}% American Physical Society (APS) Reference Style
+%%\documentclass[pdflatex,sn-vancouver-num]{sn-jnl}% Vancouver Numbered Reference Style
+%%\documentclass[pdflatex,sn-vancouver-ay]{sn-jnl}% Vancouver Author Year Reference Style
+%%\documentclass[pdflatex,sn-apa]{sn-jnl}% APA Reference Style
+%%\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style
+
+%%%% Standard Packages
+%%<additional latex packages if required can be included here>
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+%%%%
+
+
+
+\usepackage{subcaption,bm}
+
+
+
+
+
+\DeclareMathOperator*{\argmax}{argmax} 
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bxi}{\boldsymbol\xi}
+\newcommand{\D}{\mathbf{D}}
+\newcommand{\R}{\mathbb R}
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published 
+%%%%  by Springer Nature. The guidance has been prepared in partnership with 
+%%%%  production teams to conform to Springer Nature technical requirements. 
+%%%%  Editorial and presentation requirements differ among journal portfolios and 
+%%%%  research disciplines. You may find sections in this template are irrelevant 
+%%%%  to your work and are empowered to omit any such section if allowed by the 
+%%%%  journal you intend to submit to. The submission guidelines and policies 
+%%%%  of the journal take precedence. A detailed User Manual is available in the 
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}% 
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+\begin{document}
+
+\title[Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics]{Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics}
+
+%%=============================================================%%
+%% GivenName	-> \fnm{Joergen W.}
+%% Particle	-> \spfx{van der} -> surname prefix
+%% FamilyName	-> \sur{Ploeg}
+%% Suffix	-> \sfx{IV}
+%% \author*[1,2]{\fnm{Joergen W.} \spfx{van der} \sur{Ploeg} 
+%%  \sfx{IV}}\email{iauthor@gmail.com}
+%%=============================================================%%
+
+\author*[1]{\fnm{Andreas} \sur{Heinecke}}\email{andreas.heinecke@newcastle.edu.au}
+
+\author*[2]{\fnm{Emanuel} \sur{Mayer}}\email{emanuel.mayer@nus.edu.sg}
+%\equalcont{These authors contributed equally to this work.}
+
+\author[3]{\fnm{Abhinav} \sur{Nataraja}}\email{abhinav.natarajan@maths.ox.ac.uk}
+%\equalcont{These authors contributed equally to this work.}
+
+\author[4]{\fnm{Adi} \sur{Singhania}}\email{adisinghania@outlook.com}
+%\equalcont{These authors contributed equally to this work.}
+
+\affil*[1]{\orgdiv{School of Computer and Information Sciences}, \orgname{University of Newcastle}, \orgaddress{\street{University Drive}, \city{Callaghan}, \postcode{2308}, \state{NSW}, \country{Australia}}}
+
+\affil[2]{\orgdiv{Department of History}, \orgname{National University of Singapore}, \orgaddress{\street{11 Arts Link}, \city{Singapore}, \postcode{117573}, \country{Singapore}}}
+
+
+\affil[3]{\orgdiv{Mathematical Institute}, \orgname{University of Oxford}, \orgaddress{\street{Radcliffe Observatory Quarter, Woodstock Road}, \city{Oxford}, \postcode{OX2 6GG}, \state{Oxfordshire}, \country{United Kingdom}}}
+
+
+\affil[4]{\orgdiv{Science Division}, \orgname{Yale-NUS College}, \orgaddress{\street{16 College Avenue West}, \city{Singapore}, \postcode{138527}, \country{Singapore}}}
+
+
+
+
+%%==================================%%
+%% Sample for unstructured abstract %%
+%%==================================%%
+
+\abstract{
+Die analysis is an essential numismatic method and an important tool of ancient economic history. 
+Yet, manual die studies are too labor-intensive to comprehensively study large coinages. 
+We propose an unsupervised computational framework that reduces the required time investment by orders of magnitude.
+To cluster poorly preserved and imbalanced coin data, involving an unknown and large number of highly similar dies, our method derives dissimilarities between coin faces using specially devised Gaussian process-based keypoint features within a Bayesian distance clustering framework.
+We demonstrate the efficacy of our method on a semantically demanding collection of 1,135 Roman silver coins struck between 64--66~C.E., many of which exhibit substantial wear. 
+Our framework remains robust under substantial wear and poor preservation, indicating its suitability for real-world historical datasets where preservation quality and complexity limit the applicability of neural-network-based deep learning approaches.
+}
+
+%Recent neural-network-based approaches have shown promising results on well-curated and comparatively homogeneous datasets. However, in our experiments, when applied to a challenging collection such as the present one, they do not recover semantically meaningful clustering structures. 
+
+\keywords{Keyword1, Keyword2}
+
+%%\pacs[MSC Classification]{35A01, 65L10, 65L12, 65L20, 65L70}
+
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+Ancient coins were minted from hand-engraved dies. With very few exceptions, the dies themselves are lost, but their impressions survive on the coins that were struck by them. When working with a sufficiently large sample, it is possible to determine through visual analysis how many individual dies were used to strike a chronologically discreet series of coins. This, in turn, allows for estimating the output of the mint that produced them – often on an annual basis, as in the case of dated Roman coins \cite{esty2011geometric}. In theory, this could provide ancient historians with much needed statistical data on an important component of the money supply and the fiscal regime of ancient states \cite{de1995calculating}. Yet in practice, die studies are too labor-intensive to systematically tackle the coinages of large polities such as the Roman Empire, which often commissioned hundreds of dies in a single year to mint millions of coins of exactly the same design.
+
+
+
+Die studies are immensely time-consuming because the fine-grained class structure requires an enormous number of pairwise comparisons between the coins in each sample, first for the front faces (obverses) and then for the back faces (reverses). Ideally, every obverse is at least once compared to every other obverse, and every reverse to every other reverse. The number of required comparisons for a sample of $N$ images is thus at least $N(N-1)/2$. For instance, a study of 150 obverses would require more than ten thousand visual comparisons, whereas a study of 1\,500 obverses would already require more than 1.1 million comparisons. This quadratic growth in the number of comparisons makes manual die studies of substantial size unfeasible. Aargaard and M\"{a}rcher~\cite{aagaard2015microscope} consider analyzing 1\,000 coins a year’s worth of work, even with the help of a microscope drawing tube. Van Alfen~\cite{vanAlfen} estimates that a die study of the 60\,000 available 5th century  Athenian ``owl'' tetradrachms would consume a lifetime.
+
+
+
+This enormous time investment is compounded by the difficulties posed by the material itself. Two coins struck from the same die often come in radically different states of preservation (Fig.~\ref{Fig:1a},\ref{Fig:1b}). Die deterioration during the striking process also affects the coin image (Fig.~\ref{Fig:1c}). Finally, dies made by the same engraver were often so similar that the coins struck by them are hard to tell apart (Fig.~\ref{Fig:1d}). These difficulties have discouraged many ancient historians and archaeologists from conducting die studies. As pointed out by de Callata\"{y}~\cite{de2011quantifying}, it constitutes a considerable career risk to embark on an immensely time-consuming numismatic project that may only result in a useful dataset but not yield a historically exciting result.
+
+
+
+
+
+
+
+
+We address this dilemma by introducing a computational method to separate unlabelled target images of ancient coins by the dies from which they were struck. The dies correspond to unknown semantic classes, which have to be predicted along with their total number in an unsupervised manner. This is achieved through a clustering algorithm on the basis of intra-class similarities and cross-class differences between the images. The unsupervised workflow we propose has the potential to reduce the number of required visual comparisons in die studies by several orders of magnitude, and, in many cases, to collapse what used to be the work of months and years into the space of just a few days to weeks.
+
+
+
+
+
+
+\begin{figure}[!t]
+\centering
+\subcaptionbox{Die 1\label{Fig:1a}}{\includegraphics[width=0.23\textwidth]{fig1a}}
+\subcaptionbox{Die 1\label{Fig:1b}}{\includegraphics[width=0.23\textwidth]{fig1b}}
+\subcaptionbox{Die 1\label{Fig:1c}}{\includegraphics[width=0.23\textwidth]{fig1c}}
+\subcaptionbox{Die 2\label{Fig:1d}}{\includegraphics[width=0.23\textwidth]{fig1d}}
+\caption{{\bf Variability and similarity in four Neronian denarii of the same obverse type struck from two different dies.} Compared to (a), the coin shown in (b) is badly worn. The legend lettering in (c) is less clearly defined because of die deterioration; the horizontal artefact between the forehead and the letter A in Augustus - also seen in (b) - is the result of a die break. Die 2 is very similar to Die 1, but differs in the arrangement of individual locks and the position of the fillet vis-\`{a}-vis the lettering of the legend. Both dies were probably engraved by the same artisan.}
+\label{Fig:DifferentOrSame}
+\end{figure}
+
+
+
+
+\section{Methods}\label{sec2}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Data collection and description}\label{Sec:Data}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{figure}[htb]
+\centering
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/53;210}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/55;074}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/57;031}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/60;101}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/62;033}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/53;347}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/55;011}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/57;102}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/60;228}}
+%\subcaptionbox*{}{\includegraphics[width=0.092\textwidth]{figures/RevExamples/62;201}}
+ \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl53_210}
+        
+        \includegraphics[width=\columnwidth]{RevExpl53_347}
+        \caption*{\emph{RIC} I\textsuperscript{2} 53}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl55_074}
+        
+        \includegraphics[width=\columnwidth]{RevExpl55_011}
+        \caption*{\emph{RIC} I\textsuperscript{2} 55}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl57_031}
+        
+        \includegraphics[width=\columnwidth]{RevExpl57_102}
+        \caption*{\emph{RIC} I\textsuperscript{2} 57}
+     \end{subfigure}
+%     \rulesep
+\begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl60_101}
+        
+        \includegraphics[width=\columnwidth]{RevExpl60_228}
+        \caption*{\emph{RIC} I\textsuperscript{2} 60}
+ \end{subfigure}
+% \rulesep
+  \begin{subfigure}[b]{0.19\columnwidth}
+        \centering
+        \includegraphics[width=\columnwidth]{RevExpl62_033}
+        
+        \includegraphics[width=\columnwidth]{RevExpl62_201}
+        \caption*{\emph{RIC} I\textsuperscript{2} 62}
+ \end{subfigure}
+\caption{Illustration of the five reverse types under study. Displayed is, for each type, a well preserved and a poorly preserved specimen struck from the same die.}
+\label{Fig:ReverseMotifs} 
+\end{figure}
+
+
+
+Millions of coin images classified by numismatic type are available online, most importantly through CoinArchivesPro~\cite{CoinArchivesPro}, a sub\-scrip\-tion-\-based website catering to coin collectors, coin dealers, and numismatists that archives all individual coins from most major coin auction catalogues since 1996. The coin holdings of many public collections are accessible through online databases such as Online Coins of the Roman Empire (OCRE~\cite{ocre}). Numismatic paper publications, on the other hand, are particularly important for studying significant hoard finds, but are only available through specialist research libraries, and often only come with halftone photographs. Online databases archive coins according to the classification systems of academic catalogues such as Roman Imperial Coinage (\emph{RIC}~\cite{sutherland2018roman}).
+%\citep{RIC.all} Of course you can link all 13 volumes  which come in a first and second edition)}. 
+This allows for building a research sample quickly,
+even though the results of any search must be checked for occasional mis-classifications. 
+Auction catalogues contain by far the largest collection of ancient coinage, but a significant number of individual coins were offered up for auction more than once, and re-published with new photographs (Fig.~\ref{Fig:Identicals}). Consequently, any extensive collection effort will yield duplicate images of the same coin. Further, any such sample will vary considerably in image quality and illumination. Neither the auction catalogues nor the public collections contributing to sites such as OCRE photograph coins to a uniform standard.
+The most significant challenge is, however, the variation in coin preservation (Fig.~\ref{Fig:CoinPreservation}). Few ancient coins have survived in excellent condition. When working with a large sample, the preservation of many specimens is poor. This also applies to the dataset considered in this article. We rely on the coin grading scales employed by the auction catalogues for preservation statistics (with missing grades provided by us) to gauge the performance of our model vis-à-vis the quality of the input data (see Sec.~\ref{Sec:Results}).
+For a critical evaluation of this grading scale for research, we refer to~\cite{arandjelovic2020images}.
+
+%For this paper, 3\,320 images (1\,660 obverses, respectively reverses) 
+For this article, 2,866 images (1,434 obverses, 1,432 reverses) 
+of ``post-reform'' Neronian denarii (\emph{RIC} I\textsuperscript{2}
+%I2 stands for volume I second edition.} 
+53; 55; 45/57; 60; 62) were considered (see Fig.~\ref{Fig:ReverseMotifs} for an illustration of the reverse motifs). These images only represent 1,135 coins. Nevertheless, all images were supplied to our computational method, as detecting duplicate images is a genuine problem in die analysis. While reverse types were studied separately, all obverses were studied as a single set, because the mint of Rome routinely combined obverse dies with reverse dies of several types (Fig.~\ref{Fig:Reverses}). 
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Gaussian process keypoints}\label{subsec:GP}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+In a visual die analysis, key features of individual coin faces are often identified when comparing pairs of coins. By contrast, to derive GP-keypoints, each pre-processed gray-scale image is considered individually as a scalar-valued function on its two-dimensional discrete pixel domain $\D$. Geometric information are first extracted by considering the pointwise absolute value of an isotropic filtering with a Laplace kernel. Alternatively, such information may be extracted using a Sobel filter, or high-pass wavelet coefficients. % \cite{Shen2010}
+During the striking process, dies deteriorated faster near the periphery than in the centre of the flan, affecting the lettering of the coin legend first. Further, badly worn or mis-struck coins often retain almost no legend. However, the position of letters relative to the portrait or motif can provide important information to distinguish dies. The particular shapes of the coin circumference edges, on the other hand, bear no information about the dies used for striking. We therefore only retain the extracted geometric information inside a circular region that excludes the coin circumference edges, but contains much of the legend information (Fig.~\ref{Fig:LMprior}). Adapting the idea of \cite{gao2019gaussian1}, we use the resulting weights $\omega\in\R^{\D}$ to re-weight a discrete squared exponential kernel with lengthscale $\ell$, given by
+\begin{align*}
+    k_{\ell}(\bx,\by) := \exp\left(-\tfrac{\|\bx-\by\|^2}{2\ell^2}\right)
+    \text{ for } \bx,\by\in \D,
+\end{align*}
+with geometric information, and use it to define the covariance structure of a GP. The particular form of re-weighting can be motivated by the reproducing property 
+\begin{align*}%\label{Eq:ContReprProp}
+  k_{\ell}(\bx,\by) \propto \int_{\R^2}  k_{\ell/2}(\bx,\bz) k_{\ell/2}(\bz,\by) \,\mathrm{d}\bz
+  \text{ for } \bx,\by\in \R^2
+\end{align*}
+that the squared exponential kernel possesses when considered on continuous two-dimensional domain. The re-weighted discrete kernel is defined by introducing the weights into the discrete analogue %of \eqref{Eq:ContReprProp}
+(see~\cite{gao2019gaussian1}, Eq.(3.8)), letting
+\begin{align*}%\label{Daubechies3.8}
+    k_{\ell}^{\omega}(\bx,\by) := \sum_{\bz\in \D} k_{\ell/2}(\bx,\bz)\omega(\bz)k_{\ell/2}(\bz,\by)
+    \text{ for } \bx,\by\in \D.
+\end{align*}
+The non-negativity of the weights guarantees the positive definiteness of the re-weighted kernel $k_{\ell}^{\omega}$, which is used to define the covariance structure of a GP. The prior covariances $(k_{\ell}^{\omega}(\bx,\bx))_{\bx\in\D}$ of this GP are given by the discrete convolution
+$
+\bSigma_1:=\omega * k_{\ell}(\cdot,(0,0))\in \R^{\D} 
+$
+of the relief edge weights with the discrete squared exponential kernel (Fig.~\ref{Fig:LMprior}).
+Given function values at $n$ points $\bxi_1,\ldots,\bxi_n$, the conditional covariance matrix $\bSigma_{n+1}\in\R^{\D}$ is a Schur-complement with entry indexed by $\bx\in \D$ given by (e.g.,\cite{rasmussen2006gaussian})
+\begin{align}\label{Eq:PosteriorExact}
+    \bSigma_{n+1}(\bx) :=  k_{\ell}^{\omega}(\bx,\bx)  -  
+   \left(\begin{smallmatrix}
+      k_{\ell}^{\omega}(\bx,\bxi_1)\\
+      \vdots\\
+      k_{\ell}^{\omega}(\bx,\bxi_n)
+    \end{smallmatrix}\right)^\top
+    \left(\begin{smallmatrix}
+      k_{\ell}^{\omega}(\bxi_1,\bxi_1)& \cdots& k_{\ell}^{\omega}(\bxi_1,\bxi_n)\\
+      \vdots & & \vdots\\
+    k_{\ell}^{\omega}(\bxi_n,\bxi_1)& \cdots& k_{\ell}^{\omega}(\bxi_n,\bxi_n)\\
+    \end{smallmatrix}\right)^{-1}
+    \left(\begin{smallmatrix}
+      k_{\ell}^{\omega}(\bx,\bxi_1)\\
+      \vdots\\
+      k_{\ell}^{\omega}(\bx,\bxi_n)
+    \end{smallmatrix}\right).
+\end{align}
+GP-keypoints $\bxi_1,\bxi_2,\ldots,$ are iteratively chosen as
+\begin{align*}
+    \bxi_{n}:=\argmax_{\bx\in \D}\bSigma_{n}(\bx),
+\end{align*}
+i.e., at each step the selected keypoint is the most informative location, based on the uncertainty modelled by the re-weighted GP. For large images, the calculation of \eqref{Eq:PosteriorExact} is computationally expensive.
+However, due to the rapid decay of the squared exponential kernel, $k_{\ell}^{\omega}(\bx,\by)$ is essentially zero unless the distance between the pixel-positions $\bx$ and $\by$ is small. Given the small lengthscale $\ell$ we used in our implementation, we therefore approximated \eqref{Eq:PosteriorExact} for computational efficiency by setting $k_{\ell}^{\omega}(\bxi_i,\bxi_j)$ to zero whenever $i\neq j$, resulting in the posterior covariance approximations 
+\begin{align}\label{Eq:PosteriorApprox}
+    \widetilde{\bSigma}_{n+1}:=\widetilde{\bSigma}_n-\left(\bSigma_1(\bxi_n)\right)^{-1} \left(k_{\ell}^{\omega}(\cdot,\bxi_n)\right)^2
+    \text{ for } n\geq 1,
+\end{align}
+with $\widetilde{\bSigma}_1:=\bSigma_1$ (Fig.~\ref{Fig:5c}--\ref{Fig:5e}). %Note that $k^{\omega}(\bx,\bxi_n)$ is close to zero unless $\bx$ is close to $\bxi_n$, and can also be calculated by convolutions (with mixed kernels). 
+Our numerical experiments indicated no notable difference between the keypoints derived from \eqref{Eq:PosteriorExact} and its approximation \eqref{Eq:PosteriorApprox}.
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Dissimilarities and microclustering}\label{subsec:DistAndCluster}%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Based on the GP-keypoints, a dissimilarity score for each image pair $(i,j)$ (for $i=1,\ldots,N$ and $j=i+1,\ldots,N$) is calculated as follows.
+In a pre-matching step, each keypoint of image $i$ is associated with its best matching keypoint in image $j$ according to  neighborhood gradient information. Keypoints without suitable pre-matches are discarded. We used VLFeat \cite{vedaldi08vlfeat}, which, for custom keypoints, allows calculating both descriptor vectors summarizing local gradient information and subsequent matches.
+To enhance the geometric and semantic consistency of pre-matched keypoints, we further restrict the set of matches by exploiting the fact that all coins are of similar size and were photographed from similar rotation-angles, which allows to impose bounds on both the Euclidean distance between matched keypoints and the allowable range of orientations of the line segments joining them.
+For the $n_{ij}$ matched keypoints of image pair $(i,j)$ that remain after this process, we calculate the Procrustes distance $p_{ij}$ \cite{gower1975generalized,gower2004procrustes}, i.e., the minimal total Euclidean distance between the matched keypoints of image $i$ and $j$ over all possible rigid motions. When $n_{ij} \leq 2$ (indicating a large dissimilarity) the Procrustes distance is always zero, so we set $p_{ij}$ to a large value in this case (informed by the maximum Procrustes distance across the dataset). If, as in our sample, the global rotation of the coins varies only slightly across all images, a threshold on the rotation angle of the Procrustes transformation can be used to further discard semantically meaningless matches. After shifting and rescaling the dissimilarity measures $1/n_{ij}$ and $\log p_{ij}$ over all pairs $(i,j)$ to the same range, we use their sum $d_{ij}$ as distance between the images $i$ and $j$. Fig.~\ref{Fig:DistanceHistograms} shows the distribution of these distances for all image pairs in our obverse dataset, separated by same-die and different-die pairs. The mean of the same-die distances is clearly smaller than the mean of the different-die distances, though, besides outliers from the same-die pairs, there is a challenging region of overlap, e.g., due to distances between coin faces struck from highly similar dies being comparable to same-die distances.
+\begin{figure}[!t]
+\centering
+%\includegraphics[width=\columnwidth]{figures/DistHistogramOld}
+\includegraphics[width=\columnwidth]{DistHistogramFinal}
+\caption{Distributions of dissimilarity scores for all obverse pairs, separated into same-die and different-die pairs. 
+The mean dissimilarity of the same-die pairs is clearly below that of the different-die pairs. Yet, same-die pairs with starkly differing preservation grades may still have a larger dissimilarity score than different-die pairs of well preserved coins, or coins struck from different dies by the same engraver.
+(Relative frequencies are shown for visualization, since different-die pairs outnumber same-die pairs by three orders of magnitude.)}
+\label{Fig:DistanceHistograms}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\paragraph{Clustering:} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The distances $d_{ij}$ are used to cluster the images via the Bayesian distance microclustering algorithm developed in \cite{natarajan2021repulsion}, to which we refer for further details.
+The Bayesian distance based approach defines a likelihood directly on the  distances between observations \cite{DuanDunson2018}, representing a middle ground between model based clustering~\cite{Quintana2006}, which for high-dimensional data is computationally prohibitive, and distance-based clustering, such as hierarchical or $k$-means clustering which lack a probabilistic background. Indeed, an advantage of the Bayesian approach over the latter distance based methods is its joint estimation of the number of clusters from the data, and \cite{natarajan2021repulsion} shows that their method can outperform hierarchical and $k$-means clustering even when those are provided with the number of clusters (usually unknown in applications).
+
+Given the large number of images to be clustered and the relatively small cluster sizes in numismatic data sets from antiquity (i.e., large number of clusters), the Gibbs sampling of the Markov Chain Monte Carlo (MCMC) algorithm outlined in \cite{natarajan2021repulsion} becomes inefficient and too slow to be usable.
+For this study, we therefore implemented the MCMC in conjunction with the chaperones algorithm \cite{Betancourt2016FlexibleMF,betancourt2020random}, a further development of split-merge Markov Chain algorithms \cite{jain2004split} targeted at applications with many small clusters. As initialization of the chain we use a $k$-medoids clustering from the provided distances. %\footnote{Model initialization is an important part of clustering \citep{Bradley98refininginitial}.} 
+The MCMC estimates a co-clustering matrix containing the probabilities of coin image pairs to be struck by the same die, on the basis of which a cluster-label point-estimate is derived using the SALSO algorithm~\cite{dahl2021search}.
+
+
+
+
+
+
+
+
+
+
+\section{Results}\label{sec3}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparative evaluation with deep-learning method}\label{sec:comparison_Faucher} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We compared our method with the deep-learning based automatic die study method proposed in \cite{Faucher2024automatic}, which identifies matches between coin images using features extracted from the off-the-shelf deep neural network XFeat~\cite{xfeat2024}. Due to the limited availability of numismatic training data, such networks cannot easily be trained directly for die analysis. In \cite{Faucher2024automatic}, XFeat is therefore applied with weights pretrained on general computer vision datasets. Clustering is then performed via a general-purpose graph-clustering algorithm \cite{raghavan2007near}. Coins are considered as nodes of a graph, connected by an edge if the number of deep-learning derived matches exceeds a dataset-dependent global threshold. Each coin is initially assigned a unique label, after which the algorithm iteratively updates each label to the most common label among its neighbors.
+
+While \cite{Faucher2024automatic} reports that their method succeeds on the Greek coinage datasets Paphos~\cite{Faucher2017_tresorPaphos} and Tanis~\cite{Faucher2017_tresorTanis}, containing 2484 and 295 coins respectively, we observed that it did not produce meaningful clusters on the Nero coins, which include a higher proportion of poorly preserved specimens.
+Moreover coin edges of Roman coins are in general less even than those of Greek coins.
+After confirming that the implementation available via github.com/ClementCornet/Auto-Die-Studies reproduces the reported results on a subset of Paphos, we applied it to two Nero reverse types and a subset of our obverses dataset. On the reverse dataset \emph{RIC} I\textsuperscript{2} 55 ($122$ coins, $35$ dies) the method essentially merged all clusters together, converging at only two clusters. On the reverse dataset \emph{RIC} I\textsuperscript{2} 62 ($220$ coins, $54$ dies), the method converged at $195$ clusters. On a subset of $392$ coins from the obverse dataset representing $82$ dies, the method resulted in $333$ clusters. In the latter two cases, most clusters contained different photographs of the same coin, and the approach was unable to group different coins struck from the same die.
+
+On the other hand, with an NMI of $0.967$, our method successfully clusters the Paphos coins of \cite{Faucher2024automatic}. This result used 160 GP-keypoints per coin. We applied the same clustering hyperparameters (mean cluster size 5 and variance $15$) as for our Nero obverse results, confirming robustness with respect to these parameter choices. The true cluster size mean and variance according to the labels provided in~\cite{Faucher2017_tresorPaphos} are $3.8$ and $20.9$, and we note that the coin images 1541-1560 are not provided in the source material. We did not run an experiment on the smaller Tanis dataset, as it is unclear how the subset of 295 coins on which results are reported in \cite{Faucher2024automatic} was chosen from the 463 Tanis coins in~\cite{Faucher2017_tresorTanis}. While the Tanis dataset contains a larger proportion of poorly preserved coins than the Paphos, it appears that a subset of the best-preserved coins was likely selected for the results reported in \cite{Faucher2024automatic}.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparative evaluation against Riedones3D}\label{sec:comparison} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The Riedones3D dataset of Horache et al.~\cite{horache2021riedones3d} comprises of 3D-scans of a hoard find of 1,035 ancient Celtic coins. The coins were struck from a small number of dies, which is common for hoards of freshly minted coins that did not circulate much. Though the coins suffered from corrosion, they did not suffer from much wear because of their short circulation. As a result, 3D-scans can reveal very fine details. The supervised method introduced in~\cite{horache2021riedones3d} to cluster the 3D-scans by dies requires first a registration step, which, for ancient coins, is a sophisticated problem. Registration is not required by our method, and has not been performed for the results reported in this paper, though registration could improve the performance of our method, in particular for off-centre strikes. In \cite{horache2021riedones3d}, registration is based on deep convolutional autoencoder features \cite{Choy2019FCGF}, trained on %200 
+manually labelled and registered obverse scans.
+Pairwise dissimilarities are then derived from the features, before logistic regression is used to assign same-die probabilities for all pairs -- requiring a labelled training set. Clustering is based on a complete graph, with edge weights representing probabilities of adjacent coins to belong to the same die: Predictions are the connected components after thresholding edge weights at a universal value, which has to be learned from labelled examples of the data under consideration.
+Riedones3D contains 887 coins of the same obverse type, of which 599 were used for training and validation, while the test set comprised of 288 coins (14 classes). Of the reverse scans, 809 were used for training and validation, and 293 for testing (30 classes). Performances reported on the test sets are an Adjusted Rand Index (ARI) of $0.86$ (reverses), and $0.99$ (obverses). The ARI is the corrected-for-chance percentage of correct decisions made by the method as a binary classifier, here for predicting same-die and different-die pairs. 
+For comparison, our method achieved an ARI of $0.83$ on our obverses dataset (%$0.734$ on Obv\textsuperscript{-du}
+$0.73$ on Obv\textsuperscript{-du}). 
+The test sets on which the results in~\cite{horache2021riedones3d} are reported contain relatively few classes -- less than $5\%$ of the number of classes in our obverse dataset -- which can only be expected in exceptional hoard finds. A larger number of classes is likely to exhibit a greater variety of inter-class dissimilarities, % -- depending, say, on whether dies have been produced by the same engraver --
+making the choice of a universal threshold for graph-based clustering challenging. 
+The fact that only obverse scans have been used for training in the registration step could be a factor in the performance difference between obverse and reverse test sets in~\cite{horache2021riedones3d}. Moreover, the 200 labelled obverse scans used for registration training -- the preparation of which required two months of work -- consisted of over 2\,000 same-die pairs, which are crucial for training. %The authors report that the manual registration and labelling of these training obverses required two month of work. 
+For datasets with a larger number of often smaller sized classes, a substantially greater number of coins would be required to yield a comparable number of same-die pairs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Discussion}\label{sec3}
+
+
+
+
+\section{Tables}\label{sec5}
+
+Tables can be inserted via the normal table and tabular environment. To put
+footnotes inside tables you should use \verb+\footnotetext[]{...}+ tag.
+The footnote appears just below the table itself (refer Tables~\ref{tab1} and \ref{tab2}). 
+For the corresponding footnotemark use \verb+\footnotemark[...]+
+
+\begin{table}[h]
+\caption{Caption text}\label{tab1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column 1 & Column 2  & Column 3 & Column 4\\
+\midrule
+row 1    & data 1   & data 2  & data 3  \\
+row 2    & data 4   & data 5\footnotemark[1]  & data 6  \\
+row 3    & data 7   & data 8  & data 9\footnotemark[2]  \\
+\botrule
+\end{tabular}
+\footnotetext{Source: This is an example of table footnote. This is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote. This is an example of table footnote.}
+\footnotetext[2]{Example for a second table footnote. This is an example of table footnote.}
+\end{table}
+
+\noindent
+The input format for the above table is as follows:
+
+%%=============================================%%
+%% For presentation purpose, we have included  %%
+%% \bigskip command. Please ignore this.       %%
+%%=============================================%%
+\bigskip
+\begin{verbatim}
+\begin{table}[<placement-specifier>]
+\caption{<table-caption>}\label{<table-label>}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column 1 & Column 2 & Column 3 & Column 4\\
+\midrule
+row 1 & data 1 & data 2	 & data 3 \\
+row 2 & data 4 & data 5\footnotemark[1] & data 6 \\
+row 3 & data 7 & data 8	 & data 9\footnotemark[2]\\
+\botrule
+\end{tabular}
+\footnotetext{Source: This is an example of table footnote. 
+This is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote.
+This is an example of table footnote.}
+\footnotetext[2]{Example for a second table footnote. 
+This is an example of table footnote.}
+\end{table}
+\end{verbatim}
+\bigskip
+%%=============================================%%
+%% For presentation purpose, we have included  %%
+%% \bigskip command. Please ignore this.       %%
+%%=============================================%%
+
+\begin{table}[h]
+\caption{Example of a lengthy table which is set to full textwidth}\label{tab2}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc}
+\toprule%
+& \multicolumn{3}{@{}c@{}}{Element 1\footnotemark[1]} & \multicolumn{3}{@{}c@{}}{Element 2\footnotemark[2]} \\\cmidrule{2-4}\cmidrule{5-7}%
+Project & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ & Energy & $\sigma_{calc}$ & $\sigma_{expt}$ \\
+\midrule
+Element 3  & 990 A & 1168 & $1547\pm12$ & 780 A & 1166 & $1239\pm100$\\
+Element 4  & 500 A & 961  & $922\pm10$  & 900 A & 1268 & $1092\pm40$\\
+\botrule
+\end{tabular*}
+\footnotetext{Note: This is an example of table footnote. This is an example of table footnote this is an example of table footnote this is an example of~table footnote this is an example of table footnote.}
+\footnotetext[1]{Example for a first table footnote.}
+\footnotetext[2]{Example for a second table footnote.}
+\end{table}
+
+In case of double column layout, tables which do not fit in single column width should be set to full text width. For this, you need to use \verb+\begin{table*}+ \verb+...+ \verb+\end{table*}+ instead of \verb+\begin{table}+ \verb+...+ \verb+\end{table}+ environment. Lengthy tables which do not fit in textwidth should be set as rotated table. For this, you need to use \verb+\begin{sidewaystable}+ \verb+...+ \verb+\end{sidewaystable}+ instead of \verb+\begin{table*}+ \verb+...+ \verb+\end{table*}+ environment. This environment puts tables rotated to single column width. For tables rotated to double column width, use \verb+\begin{sidewaystable*}+ \verb+...+ \verb+\end{sidewaystable*}+.
+
+
+\section{Figures}\label{sec6}
+
+As per the \LaTeX\ standards you need to use eps images for \LaTeX\ compilation and \verb+pdf/jpg/png+ images for \verb+PDFLaTeX+ compilation. This is one of the major difference between \LaTeX\ and \verb+PDFLaTeX+. Each image should be from a single input .eps/vector image file. Avoid using subfigures. The command for inserting images for \LaTeX\ and \verb+PDFLaTeX+ can be generalized. The package used to insert images in \verb+LaTeX/PDFLaTeX+ is the graphicx package. Figures can be inserted via the normal figure environment as shown in the below example:
+
+%%=============================================%%
+%% For presentation purpose, we have included  %%
+%% \bigskip command. Please ignore this.       %%
+%%=============================================%%
+\bigskip
+\begin{verbatim}
+\begin{figure}[<placement-specifier>]
+\centering
+\includegraphics{<eps-file>}
+\caption{<figure-caption>}\label{<figure-label>}
+\end{figure}
+\end{verbatim}
+\bigskip
+%%=============================================%%
+%% For presentation purpose, we have included  %%
+%% \bigskip command. Please ignore this.       %%
+%%=============================================%%
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig.eps}
+\caption{This is a widefig. This is an example of long caption this is an example of long caption  this is an example of long caption this is an example of long caption}\label{fig1}
+\end{figure}
+
+In case of double column layout, the above format puts figure captions/images to single column width. To get spanned images, we need to provide \verb+\begin{figure*}+ \verb+...+ \verb+\end{figure*}+.
+
+For sample purpose, we have included the width of images in the optional argument of \verb+\includegraphics+ tag. Please ignore this. 
+
+
+
+
+ 
+
+\backmatter
+
+\bmhead{Supplementary information}
+
+If your article has accompanying supplementary file/s please state so here. 
+
+
+\bmhead{Acknowledgements}
+
+Acknowledgements are not compulsory. Where included they should be brief. 
+
+\section*{Declarations}
+
+Some journals require declarations to be submitted in a standardised format. Please check the Instructions for Authors of the journal to which you are submitting to see if you need to complete this section. If yes, your manuscript must contain the following sections under the heading `Declarations':
+
+\begin{itemize}
+\item Funding
+\item Conflict of interest/Competing interests (check journal-specific guidelines for which heading to use)
+\item Ethics approval and consent to participate
+\item Consent for publication
+\item Data availability 
+\item Materials availability
+\item Code availability 
+\item Author contribution
+\end{itemize}
+
+\noindent
+If any of the sections are not relevant to your manuscript, please include the heading and write `Not applicable' for that section. 
+
+
+Editorial Policies for Nature Portfolio journals: \url{https://www.nature.com/nature-research/editorial-policies}
+
+
+
+\begin{appendices}
+
+\section{Section title of first appendix}\label{secA1}
+
+An appendix contains supplementary information that is not an essential part of the text itself but which may be helpful in providing a more comprehensive understanding of the research problem or it is information that is too cumbersome to be included in the body of the paper.
+
+%%=============================================%%
+%% For submissions to Nature Portfolio Journals %%
+%% please use the heading ``Extended Data''.   %%
+%%=============================================%%
+
+%%=============================================================%%
+%% Sample for another appendix section			       %%
+%%=============================================================%%
+
+%% \section{Example of another appendix section}\label{secA2}%
+%% Appendices may be used for helpful, supporting or essential material that would otherwise 
+%% clutter, break up or be distracting to the text. Appendices can consist of sections, figures, 
+%% tables and equations etc.
+
+\end{appendices}
+
+%%===========================================================================================%%
+%% If you are submitting to one of the Nature Portfolio journals, using the eJP submission   %%
+%% system, please include the references within the manuscript file itself. You may do this  %%
+%% by copying the reference list from your .bbl file, paste it into the main manuscript .tex %%
+%% file, and delete the associated \verb+\bibliography+ commands.                            %%
+%%===========================================================================================%%
+
+\bibliography{sn-bibliography}% common bib file
+%% if required, the content of .bbl file can be included here once bbl is generated
+%%\input sn-article.bbl
+
+\end{document}

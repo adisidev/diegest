@@ -1,0 +1,27 @@
+\documentclass[preview, border=10pt]{standalone}
+\usepackage{graphicx}
+\usepackage{array}
+
+\begin{document}
+
+% 4 columns total, spanning 1.0\textwidth.
+% @{} removes the start/end margins. 
+% @{\extracolsep{\fill}} distributes space equally between the columns.
+\begin{tabular*}{\textwidth}{@{} c @{\extracolsep{\fill}} c@{\extracolsep{\fill}} c@{\extracolsep{\fill}} c @{}}
+    % Row 1: Top images
+    \includegraphics[width=0.22\textwidth]{BadPreservation_60227} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_53343scratched} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_60_180bp} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_55_096bp} \\[0.2em]
+    
+    % Row 2: Bottom images
+    \includegraphics[width=0.22\textwidth]{BadPreservation_53_467} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_62_166wear} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_60_008wear} & 
+    \includegraphics[width=0.22\textwidth]{BadPreservation_57098wear} \\[0.5em]
+    
+    % Row 3: Labels
+    \textit{good} & \textit{very good} & \textit{fine} & \textit{very fine}
+\end{tabular*}
+
+\end{document}

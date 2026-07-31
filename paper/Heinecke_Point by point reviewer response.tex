@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% Define color palette for professional readability
+\definecolor{natureblue}{RGB}{33, 111, 181}   % Accent blue for headers
+\definecolor{revcolor}{RGB}{80, 80, 80}       % Muted gray for reviewer text
+\definecolor{respcolor}{RGB}{0, 51, 102}      % Deep blue/black for responses
+\definecolor{modcolor}{RGB}{139, 0, 0}        % Dark red for text modifications
+
+% Document styling
+\titleformat{\section}{\large\bfseries\color{natureblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{natureblue}}{\thesubsection}{1em}{}
+\newenvironment{reviewer_comment}{\begin{quote}\itshape\color{revcolor}}{\end{quote}}
+\newenvironment{author_response}{\vspace{0.5em}\noindent\textbf{Response: }\color{respcolor}}{\vspace{1.5em}}
+
+% Helper command to show exact text changes made in the main manuscript
+\newcommand{\manuscripttext}[1]{{\color{modcolor}\textit{#1}}}
+
+\title{\textbf{Response to Reviewers}}
+\author{\textbf{Manuscript ID:} 45e4e1ba-f867-4ac3-b438-5a848bc7c47c \\ 
+\textbf{Title:} Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics \\
+Journal: \textit{npj Heritage Science}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+We would like to sincerely thank the Reviewers for their valuable feedback and guidance that helped us enormously to increase the readability and quality of our article. We have revised the manuscript to address all concerns, and provide point-by-point explanations below. 
+
+The manuscript layout now follows the four \emph{npj Heritage Science} mandatory sections \textit{Introduction}, \textit{Methods}, \textit{Results}, and \textit{Discussion}; 
+    with subheadings restricted entirely to the \textit{Methods} and \textit{Results} sections.
+
+
+
+
+\section*{Reviewer 1}
+\addcontentsline{toc}{section}{Reviewer 1}
+
+
+\subsection*{Comment 1: Structural organization}
+\begin{reviewer_comment}
+The organization of the paper could be improved. Part of the comparison with existing approaches is presented in the discussion section, whereas these analyses would fit more naturally within the experimental evaluation section.
+\end{reviewer_comment}
+
+\begin{author_response}
+We agree with this structural assessment and have relocated comparative analyses with existing computational approaches out of the \emph{Discussion} section and placed them into the \emph{Results} section under appropriate subsections. 
+
+The stand-alone conclusion section has been removed and its contents incorporated into the \textit{Discussion} section.
+\end{author_response}
+
+
+\subsection*{Comment 2: Hyperparameters \& generalizability}
+\begin{reviewer_comment}
+The framework includes several design choices and hyperparameters (e.g. the number of GP-keypoints, the region of interest configuration, and the Bayesian clustering settings). A discussion of their impact could help better understand the robustness of the method and its potential generalizability to different numismatic scenarios.
+\end{reviewer_comment}
+
+\begin{author_response}
+Thank you for highlighting this need for clarification. We have added a dedicated sub-section at the end of our \emph{Methods} section (\emph{Parameter setting and sensitivity
+discussion}), explaining parameter choices and detailing how varying the configurations impacts clustering accuracy. 
+
+In summary:
+\begin{itemize}
+\item We highlight that our method is not sensitive to the the precise {\bf number of GP keypoints} for matching, provided said number is sufficiently large. An appropriate number can be easily inferred by the user by inspecting the keypoints set by our method on a well preserved coin of the sample at hand: A sufficient number is provided once the Gaussian process starts placing keypoints at semantically uninteresting positions (i.e., smooth areas of the coin without motif relief information). 
+\item The {\bf region of interest} can also be easily set by the domain-expert user from inspecting a few representative coins of the sample at hand. In all cases it is a central circular region of the coin that leaves out the coin circumference edge/rim. The raggedness and thus the thickness of the coin rim, which does not give information about the die used for striking, may differ between numismatic samples. This is why the size of the radius cut should be decided by the user for the specific sample at hand.
+\item Our software contains a visualization routine with which the user can easily decide the number of GP-keypoints and the size of the central circular region from visual inspection for various numerical choices.
+\item Our method is also robust to the choice of the two {\bf hyper-parameters \emph{mean cluster size} and \emph{cluster size variance}}. These hyper-parameters only control the distributions from which the primary parameters of the Bayesian clustering algorithm are sampled and thus only mildly influence the results. We have included the results of a quantitative sensitivity experiment to underline this fact. Being able to manually set these interpretable hyper-parameters can nevertheless be useful to the user, for instance in the case of relatively small samples for which a substantive number of large clusters would not be expected, or in the case of coins from extensive hoard finds for which historic domain knowledge may make it reasonable to expect a high number of large clusters.
+\end{itemize}
+
+The robustness of our method with respect to these parameter choices is further underlined by the fact that we were successfully able to use the same values as we did for our own Roman Nero obverse dataset also for our comparative experiments on the Greek Tanis and Paphos datasets. These experiments further indicate the generalizability of our method, as do our results on the different reverse types of our Nero dataset, which carry less intricate motifs than the obverses, with varying amounts of detail.
+
+While we detail several other parameter settings in response to the request of Reviewer 2 (specifically for the pre-processing and the matching step that uses the VLFeat library), those should not be changed by the user on a case-by-case basis.
+\end{author_response}
+
+
+\subsection*{Comment 3: Computational cost \& scalability}
+\begin{reviewer_comment}
+The paper strongly emphasizes in the abstract and introduction the excessive manual effort and computational difficulty associated with die analyses. However, the experimental section does not provide a systematic analysis of the computational cost of the proposed framework, nor a quantitative discussion of runtime and scalability aspect.
+\end{reviewer_comment}
+
+\begin{author_response}
+We have addressed this omission by incorporating a sub-section discussing \emph{Computational cost and scalability} within the \emph{Methods} section.
+\end{author_response}
+
+
+\subsection*{Comment 4: Performance impact of individual steps}
+\begin{reviewer_comment}
+The method contains multiple sequential processing stages, but the contribution of each component is not isolated through ablation studies, making it difficult to understand which parts are most critical for performance.
+\end{reviewer_comment}
+
+
+
+\begin{author_response}
+We have included a quantitative discussion of the importance of the processing stages. In summary: In our original development of the Bayesian microclustering algorithm in [17] we did have die analysis among other application in mind. It did turned out, however, that with off-the-shelf keypoints extraction algorithms from computer vision, clustering of coins by dies did not yet succeed for realistic samples of large size that contain worn and damaged coins. For this reason we developed the custom GP-keypoint method of the submitted article, which is critical to the success of the Bayesian microclustering.
+A comparison between between GP and ORB keypoints that serves as an ablation study is now discussed in the \emph{Results} section (\emph{Comparison of GP and ORB
+keypoints}).
+\end{author_response}
+
+
+\subsection*{Comment 5: Expert validation}
+\begin{reviewer_comment}
+Although the proposed framework substantially reduces the manual effort required for die studies, the final attribution process still relies on expert validation and correction of clustering results as described in Section 5.1.
+\end{reviewer_comment}
+
+\begin{author_response}
+We acknowledge the fact that our method should be viewed as a powerful tool enabling previously infeasible research endeavours for ancient historians -- but not to replace them. We have updated our \textbf{Discussion} section to explicitly address the role of human-in-the-loop validation. We emphasize that while our tool drastically narrows the human workload, expert numismatic validation remains essential for high-confidence historic attributions and conclusions.
+\end{author_response}
+
+\vspace{1cm}
+
+
+\newpage
+
+\section*{Reviewer 2}
+\addcontentsline{toc}{section}{Reviewer 2}
+
+
+
+\subsection*{Comment 1: Distance calculation \& Algorithm formalization}
+\begin{reviewer_comment}
+The distance metric is the core part of the algorithm but the description of how to calculate the distance was very poorly written and missed essential details. 
+It seems that there are multiple steps to calculate the distance, first to decide how many pairs of key-points were matched between two images but there is no description about what is the criterion to decide which key-point(s) can be considered as match or no match can be found. 
+Only mentioned that "We used VLFeat [30], ... summarizing local gradient information and subsequent matches." VLFeat is a software package that contains many different algorithms for different purpose, which algorithm was used to match the key-points? 
+Then Procurstes distance were calculated with an exception that "nij <= 2 (indicating a large dissimilarity) the Procrustes distance is always 0)". What is "nij"? My educated guess is that "nij" should be the number of matching points but this need to be defined. So does the "pij " that used later. 
+The next step is "... over all pairs (i,j) to the same range...", what range and how the distances were scaled? 
+It would be very helpful if the authors can formulate each step by using equations or segments of pseudo codes.
+\end{reviewer_comment}
+
+\begin{author_response}
+We apologize for the ambiguities in the algorithm description. We have entirely rewritten this portion of the \textbf{Methods} section to formalize each phase mathematically. We have also clarified that keypoint extraction (same number of keypoints for all images) and subsequent matching between keypoints of pairs of coins is fully automatized by our method. Only the total (fixed) number of keypoints is specified by the user. Please also see our reply to Comment 2 of Reviewer 1. Further:
+\begin{enumerate}[noitemsep]
+    \item We explicitly state the settings of the VLFeat library that is utilized for pre-matching and explain the details of the geometric matching step that takes into account the uniform nature of the sample images.
+    \item We formally define $n_{ij}$ as the absolute count of matched keypoints between images $i$ and $j$, and $p_{ij}$ as the as the Procrustes distance between these keypoints.  
+    \item We have introduced explicit mathematical equations defining the normalized scaling ranges and the calculation of the scalar dissimilarity measure from $n_{ij}$ and $p_{ij}$, and have motivated more carefully the need to combine these into a single dissimilarity measure. 
+\end{enumerate}
+\end{author_response}
+
+
+\subsection*{Comment 2: Keypoint density \& Fig.\,8 discrepancy}
+\begin{reviewer_comment}
+The number of key-points to be extracted is anther important aspect of the method but there is no guidance or discussion about how to decide how many key-points should be extracted from a given image. 
+Should such number be the same for all the images or should be determined based on each image. What would happen if there were too many or too few keypoints were extracted? 
+I would imaging that an inappropriate setting of this number will affect the matching between the images with different qualities of the coins from the same die. 
+On this matter, Fig. 8 is particularly confusing, as the caption says "... 190 candidate GP-keypoints ... were provided for matching". 
+However, the figure only showed a few 10s points on the top left corner image, then 7 points on the top right corner image, 3 points for the bottom two images. Where are the 190 points?
+
+\end{reviewer_comment}
+
+\begin{author_response}
+We have clarified that the number extracted keypoints per image is the same for all images, and included specific guidances on how to choose this number. Please also see our reply to Comment 2 of Reviewer 1, who flagged the same omission by us. We have also included a discussion on the robustness with respect to the precise choice of this total number (\emph{Parameter setting and sensitivity
+discussion} section within the \emph{Methods} section). We further clarified the definition of final scalar dissimilarity measure $d_{ij}$, -- both in mathematically rigorous terms, and in terms of the motivation of our construction -- to precisely handle concern the Reviewer raises, namely that the dissimilarity measure $d_{ij}$ has to be able to cope with with coins pairs of the different preservation grades well-well, well-poor and poor-poor (\emph{Dissimilarities} section within the \emph{Methods} section). 
+
+We have further clarified the confusion arising from our former Figure 8, by updating the caption and including a coin image with all 190 keypoints visible ({\bf now Figures 11 and 12}): The original Figure 8 shows how providing said number of keypoints leads to a small number of matches between coins struck from different dies, and a relatively larger number of matches between coins struck from the same die, provided our GP-keypoints are used. The figure further illustrates that off-the-shelf Difference-of-Gaussian keypoints (like SIFT or ORB) that are used in numerous computer vision applications do not provide such discrimination for same-die versus different-die coin pairs. 
+\end{author_response}
+
+\end{document}
