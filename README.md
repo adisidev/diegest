@@ -116,7 +116,7 @@ stored via Git LFS, ready to run through the pipeline above:
 
 | File | Coin face | Images | Dies |
 | --- | --- | ---: | ---: |
-| `nero_obverse.mat` | Obverse | 1,660 | 297 |
+| `nero_obverse.mat` | Obverse | 1,651 | 297 |
 | `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
 | `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
 
@@ -127,12 +127,12 @@ check a dataset's structure and counts:
 
 ```matlab
 addpath('matlab/data')
-validate_image_dataset('data/mat/nero_obverse.mat', 1660, 297)
+validate_image_dataset('data/mat/nero_obverse.mat', 1651, 297)
 ```
 
 ## Runtime
 
-On an Apple M1 Max (32 GB RAM): roughly 1 hour for the 1,660-image obverse
+On an Apple M1 Max (32 GB RAM): roughly 1 hour for the 1,651-image obverse
 dissimilarity matrix and 3 hours for its microclustering. Runtime scales
 quadratically in the number of images and depends on cores and MCMC settings.
 

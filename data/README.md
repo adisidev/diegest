@@ -6,7 +6,7 @@ schema:
 
 | File | Coin face | Images | Dies |
 | --- | --- | ---: | ---: |
-| `nero_obverse.mat` | Obverse | 1,660 | 297 |
+| `nero_obverse.mat` | Obverse | 1,651 | 297 |
 | `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
 | `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
 
