@@ -4,16 +4,11 @@
 pipeline for automatic die analysis of ancient coins, with ready-to-use
 grayscale image datasets of Neronian denarii.
 
-This repository accompanies
-
-> Heinecke, Mayer, Natarajan, Singhania —
-> *Unsupervised Statistical Learning for Die Analysis in Ancient Numismatics*
-> ([arXiv:2112.00290](https://arxiv.org/abs/2112.00290))
-
-and is designed so the same pipeline can be run on other coinages: point it at
-a folder of die-grouped (or ungrouped) coin photographs and it produces
-pairwise die-dissimilarity matrices and a Bayesian clustering of coins into
-dies.
+Point it at a folder of coin photographs and it produces pairwise
+die-dissimilarity matrices and a Bayesian clustering of coins into dies. The
+method is described in *Unsupervised Statistical Learning for Die Analysis in
+Ancient Numismatics* ([arXiv:2112.00290](https://arxiv.org/abs/2112.00290);
+see [Citing](#citing)).
 
 ## How it works
 
@@ -34,9 +29,9 @@ The pipeline has two stages:
 
 | Path | Purpose |
 | --- | --- |
-| `matlab/publication/` | Dissimilarity pipeline (GP keypoints → SIFT → Procrustes) |
+| `matlab/pipeline/` | Dissimilarity pipeline (GP keypoints → SIFT → Procrustes) |
 | `matlab/data/` | Dataset exporter, schema validator, and loader |
-| `R/publication/` | Bayesian distance microclustering and SALSO summary |
+| `R/clustering/` | Bayesian distance microclustering and SALSO summary |
 | `config/` | Dataset manifest and clustering hyperparameters |
 | `data/mat/` | Nero denarii grayscale datasets (Git LFS) |
 | `scripts/` | Python dataset exporter and package verification |
@@ -52,21 +47,6 @@ The pipeline has two stages:
   `reshape2`, `rootSolve`, `salso`, `Rtsne`, `viridis`, and `viridisLite`.
 - Optionally **Python 3** with `numpy<2`, `pillow`, and `hdf5storage` to build
   datasets on machines without MATLAB.
-
-## Included data
-
-`data/mat/` ships three die-labeled grayscale datasets of Neronian denarii,
-stored via Git LFS in the schema described below:
-
-| File | Coin face | Images | Dies |
-| --- | --- | ---: | ---: |
-| `nero_obverse.mat` | Obverse | 1,660 | 297 |
-| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
-| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
-
-Each MAT file (v7.3) contains source-resolution grayscale `uint8` images, die
-group labels, filenames, SHA-256 checksums of the source photographs, and
-dataset metadata. See `data/README.md` for the schema and rights notes.
 
 ## Running on your own coins
 
@@ -84,7 +64,7 @@ my_coins/
 **1. Export to the dataset schema** (MATLAB, or Python without MATLAB):
 
 ```matlab
-addpath('matlab/publication/helper_functions', 'matlab/data')
+addpath('matlab/pipeline/helper_functions', 'matlab/data')
 export_grouped_images('path/to/my_coins', 'data/mat/my_coins.mat', 'my_coins')
 ```
 
@@ -101,7 +81,7 @@ setenv('DIEGEST_DATASET_ID', 'my_coins')
 setenv('DIEGEST_OUTPUT_DIR', fullfile(pwd, 'results/matlab'))
 setenv('DIEGEST_N_LANDMARKS', '300')   % keypoints per image, see below
 setenv('DIEGEST_RAD_CUT', '150')       % radial crop in pixels, see below
-run('matlab/publication/main.m')
+run('matlab/pipeline/main.m')
 ```
 
 This writes a square distance CSV and a `_labels.csv` ordering table to the
@@ -113,14 +93,14 @@ region after scaling to height 380). All other parameters (TV weights 0.8/0.7,
 CLAHE clip 0.001, RBF length scale 5, match ratio 1.3, filter fraction 0.2,
 rotation limit π/3) are the pipeline defaults described in the paper.
 
-**3. Cluster into dies** (R, from `R/publication` because of relative
+**3. Cluster into dies** (R, from `R/clustering` because of relative
 `source()` calls):
 
 ```sh
-cd R/publication
+cd R/clustering
 Rscript diegest_cluster.R "../../results/matlab/DISTANCE.csv" \
   "../../results/matlab/DISTANCE_labels.csv" \
-  "../../config/publication_hyperparameters.csv" --restart
+  "../../config/clustering_hyperparameters.csv" --restart
 ```
 
 The hyperparameter file sets the expected cluster-size prior (mean 5, variance
@@ -129,11 +109,26 @@ thinning 10). Outputs include diagnostic plots, checkpoints, and a final
 `_prediction.csv` with the estimated die partition; NMI against the folder
 grouping is printed when available.
 
-**4. Verify a dataset or the package** (MATLAB):
+## Included data: Nero denarii
+
+`data/mat/` ships three die-labeled grayscale datasets of Neronian denarii,
+stored via Git LFS, ready to run through the pipeline above:
+
+| File | Coin face | Images | Dies |
+| --- | --- | ---: | ---: |
+| `nero_obverse.mat` | Obverse | 1,660 | 297 |
+| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
+| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
+
+Each MAT file (v7.3) contains source-resolution grayscale `uint8` images, die
+group labels, filenames, SHA-256 checksums of the source photographs, and
+dataset metadata. See `data/README.md` for the schema and rights notes. To
+check the datasets against the manifest in `config/datasets.json` (and the
+package structure generally):
 
 ```matlab
 addpath('scripts')
-verify_reproducibility()
+verify_package()
 ```
 
 ## Runtime

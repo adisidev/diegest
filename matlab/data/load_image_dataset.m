@@ -1,5 +1,5 @@
 function [images, dataset_metadata] = load_image_dataset(mat_path)
-%LOAD_IMAGE_DATASET Load schema pixels into the publication pipeline struct.
+%LOAD_IMAGE_DATASET Load schema pixels into the pipeline image struct.
 report = validate_image_dataset(mat_path);
 if ~report.valid
     error('diegest:InvalidDataset', 'Invalid dataset MAT file: %s', mat_path);

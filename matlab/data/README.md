@@ -19,13 +19,13 @@ The v7.3 MAT file contains:
 RGB conversion uses MATLAB `rgb2gray`, indexed images use `ind2gray`, and integer
 conversion uses `im2uint8`.
 `load_image_dataset` validates the schema and only then converts pixels to
-`double` in `[0,1]` while constructing the struct expected by the publication
+`double` in `[0,1]` while constructing the struct expected by the dissimilarity
 pipeline. Stored pixels and metadata remain unchanged.
 
 From the repository root in MATLAB:
 
 ```matlab
-addpath('matlab/publication/helper_functions', 'matlab/data')
+addpath('matlab/pipeline/helper_functions', 'matlab/data')
 export_grouped_images('path/to/grouped/source', ...
     'data/mat/my_coins.mat', 'my_coins')
 validate_image_dataset('data/mat/my_coins.mat')
