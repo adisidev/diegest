@@ -6,7 +6,7 @@ keypoint construction, SIFT descriptors at the GP keypoints (VLFeat),
 descriptor pre-matching, in-house geometric match filtering, and a combined
 Procrustes/match-count distance.
 
-The algorithm code is a frozen copy of the source used for the paper. `main.m`
+The algorithm code is the source used for the paper. `main.m`
 carries portability-only changes: input, output, and per-dataset settings are
 read from environment variables (`DIEGEST_DATA_MAT` or `DIEGEST_IMAGE_DIR`,
 `DIEGEST_DATASET_ID`, `DIEGEST_OUTPUT_DIR`, `DIEGEST_RAD_CUT`,

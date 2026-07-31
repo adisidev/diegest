@@ -1,6 +1,6 @@
 # R clustering source
 
-The clustering stage used for the paper, frozen as-is:
+The clustering stage used for the paper:
 
 | File | SHA-256 |
 | --- | --- |
