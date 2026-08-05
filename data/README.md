@@ -1,18 +1,26 @@
 # Datasets
 
-`data/mat/` contains three die-labeled grayscale image datasets of Neronian
+`data/mat/` contains six die-labeled grayscale image datasets of Neronian
 denarii, stored via Git LFS as MATLAB v7.3 MAT files in the diegest dataset
 schema:
 
 | File | Coin face | Images | Dies |
 | --- | --- | ---: | ---: |
-| `nero_obverse.mat` | Obverse | 1,651 | 297 |
-| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
-| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
+| `nero_obverse.mat` | Obverse | 1,606 | 303 |
+| `nero_reverse_ric53.mat` | Reverse, RIC I² 53 | 586 | 171 |
+| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 130 | 35 |
+| `nero_reverse_ric57.mat` | Reverse, RIC I² 57 | 112 | 20 |
+| `nero_reverse_ric60.mat` | Reverse, RIC I² 60 | 532 | 167 |
+| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 243 | 55 |
+
+Obverses form a single set because the mint routinely combined obverse dies
+with reverse dies of several types; reverse dies are type-specific and are
+grouped by *RIC* I² number.
 
 Die labels follow the grouped-folder convention: images that share a relative
-source folder share a die. Group folder names concatenate the identifiers of
-the coins assigned to that die.
+source folder share a die. A group folder named after several coin identifiers
+holds the coins struck from one die; a `single_<id>` folder holds a die
+represented by a single surviving coin image.
 
 ## Schema
 

@@ -111,14 +111,19 @@ grouping is printed when available.
 
 ## Included data: Nero denarii
 
-`data/mat/` ships three die-labeled grayscale datasets of Neronian denarii,
-stored via Git LFS, ready to run through the pipeline above:
+`data/mat/` ships six die-labeled grayscale datasets of Neronian denarii,
+stored via Git LFS, ready to run through the pipeline above. Obverses are
+studied as a single set because the mint combined obverse dies with reverse
+dies of several types; reverses are grouped by *RIC* I² type:
 
 | File | Coin face | Images | Dies |
 | --- | --- | ---: | ---: |
-| `nero_obverse.mat` | Obverse | 1,651 | 297 |
-| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 125 | 35 |
-| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 225 | 55 |
+| `nero_obverse.mat` | Obverse | 1,606 | 303 |
+| `nero_reverse_ric53.mat` | Reverse, RIC I² 53 | 586 | 171 |
+| `nero_reverse_ric55.mat` | Reverse, RIC I² 55 | 130 | 35 |
+| `nero_reverse_ric57.mat` | Reverse, RIC I² 57 | 112 | 20 |
+| `nero_reverse_ric60.mat` | Reverse, RIC I² 60 | 532 | 167 |
+| `nero_reverse_ric62.mat` | Reverse, RIC I² 62 | 243 | 55 |
 
 Each MAT file (v7.3) contains source-resolution grayscale `uint8` images, die
 group labels, filenames, SHA-256 checksums of the source photographs, and
@@ -127,13 +132,13 @@ check a dataset's structure and counts:
 
 ```matlab
 addpath('matlab/data')
-validate_image_dataset('data/mat/nero_obverse.mat', 1651, 297)
+validate_image_dataset('data/mat/nero_obverse.mat', 1606, 303)
 ```
 
 ## Runtime
 
-On an Apple M1 Max (32 GB RAM): roughly 1 hour for the 1,651-image obverse
-dissimilarity matrix and 3 hours for its microclustering. Runtime scales
+On an Apple M1 Max (32 GB RAM): roughly 1 hour for the obverse dissimilarity
+matrix (~1,600 images) and 3 hours for its microclustering. Runtime scales
 quadratically in the number of images and depends on cores and MCMC settings.
 
 ## Related software
