@@ -156,7 +156,7 @@ Landmark placement was also checked visually against the manuscript's Fig. `pape
 
 ### `vl_ubcmatch`'s threshold is on **squared** distances
 
-`prematches_for_descriptors.m` documents the ratio test as acting on "the distance d(D1,D2) multiplied by THRESH". VLFeat's C loop accumulates `Σ (δ)²` and tests `thresh · best < second_best` on those **squared** accumulators, so `thresh = 1.3` is a distance ratio of `√1.3 ≈ 1.14`, not 1.3. Reading it as a distance ratio would roughly triple the number of surviving matches. `matching.ubcmatch` follows the C code, including the strict `<` and the squared-distance scores. The de-duplication that follows keeps, for each keypoint of image *j*, the lowest-distance claimant, and returns the survivors ordered by the image-*j* index — MATLAB's `unique` ordering, reproduced so intermediate arrays stay comparable.
+`prematches_for_descriptors.m` documents the ratio test as acting on "the distance d(D1,D2) multiplied by THRESH". VLFeat's C loop accumulates `Σ δ²` and tests `thresh · best < second_best` on those **squared** accumulators, so `thresh = 1.3` is a distance ratio of `√1.3 ≈ 1.14`, not 1.3. Taking the docstring at face value — applying 1.3 to distances, which is equivalent to 1.69 on squared distances — is far stricter: it cuts the surviving matches so hard that 68% of image pairs fall below the three-match floor and become maximally dissimilar (agreement with the reference drops from 0.978 to 0.554). `matching.ubcmatch` follows the C code, including the strict `<` and the squared-distance scores. The de-duplication that follows keeps, for each keypoint of image *j*, the lowest-distance claimant, and returns the survivors ordered by the image-*j* index — MATLAB's `unique` ordering, reproduced so intermediate arrays stay comparable.
 
 ### MATLAB `procrustes`, not `scipy.spatial.procrustes`
 
@@ -226,7 +226,7 @@ The optimum is sharp in every direction, which independently confirms the SIFT a
 | `--thresh 1.2` / `1.4` | 0.867 / 0.854 |
 | `--nhd-size 2.5` / `3.5` (i.e. mis-mapping VLFeat's σ to OpenCV's `size`) | 0.790 / 0.843 |
 
-Reading `thresh` as a distance ratio rather than a squared-distance ratio (1.3 → 1.69) collapses agreement to 0.554, and `--filter-thresh 0.1` or `0.3` to 0.533 and 0.653.
+Reading `thresh` as a distance ratio rather than a squared-distance ratio (1.3 → 1.69) collapses agreement to 0.554. `--filter-thresh` was swept separately at the 300 / 150 settings, where 0.1 and 0.3 score 0.533 and 0.653 against `main.m`'s 0.2 at 0.662 — the same picture, that the ported value is the best one.
 
 ### Results at the round 300 / 150 settings
 
