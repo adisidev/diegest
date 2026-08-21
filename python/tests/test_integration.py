@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from conftest import make_synthetic_coin
 from diegest.dataset import load_image_dataset, read_grouped_images
 from diegest.descriptors import compute_descriptors
 from diegest.landmarks import LandmarkKernels
@@ -26,21 +27,6 @@ def _mat_path():
     return path if path.is_file() else None
 
 
-def _synthetic_coin(rng, size=260, seed_shift=0.0):
-    """A disc with a few embossed blobs on a white ground, like a cropped coin."""
-    yy, xx = np.mgrid[0:size, 0:size]
-    centre = (size - 1) / 2.0
-    radius = size * 0.46
-    disc = ((xx - centre) ** 2 + (yy - centre) ** 2) <= radius**2
-    image = np.ones((size, size), dtype=np.float64)
-    image[disc] = 0.55 + seed_shift
-    for _ in range(14):
-        cx, cy = rng.uniform(0.25, 0.75, size=2) * size
-        r = rng.uniform(6, 16)
-        blob = ((xx - cx) ** 2 + (yy - cy) ** 2) <= r**2
-        image[blob & disc] = rng.uniform(0.15, 0.95)
-    image += 0.01 * rng.standard_normal(image.shape)
-    return np.clip(image, 0.0, 1.0)
 
 
 # --------------------------------------------------------------------------- #
@@ -55,7 +41,7 @@ def test_read_grouped_images_assigns_group_labels_by_sorted_folder(tmp_path):
     for folder, names in layout.items():
         (tmp_path / folder).mkdir()
         for name in names:
-            arr = (_synthetic_coin(rng, 80) * 255).astype(np.uint8)
+            arr = (make_synthetic_coin(rng, 80) * 255).astype(np.uint8)
             Image.fromarray(arr).save(tmp_path / folder / name)
 
     images = read_grouped_images(tmp_path)
@@ -181,7 +167,7 @@ def test_pipeline_end_to_end_on_synthetic_dies(tmp_path):
     rng = np.random.default_rng(4242)
     dies = {}
     for die in ("die_a", "die_b"):
-        base = _synthetic_coin(rng, 240)
+        base = make_synthetic_coin(rng, 240)
         (tmp_path / die).mkdir()
         for k in range(3):
             # Same die, slightly shifted and re-noised, like a second strike.
@@ -235,7 +221,7 @@ def test_pipeline_limit_truncates_the_dataset(tmp_path):
     rng = np.random.default_rng(7)
     (tmp_path / "die").mkdir()
     for k in range(4):
-        arr = (_synthetic_coin(rng, 120) * 255).astype(np.uint8)
+        arr = (make_synthetic_coin(rng, 120) * 255).astype(np.uint8)
         Image.fromarray(arr).save(tmp_path / "die" / f"c{k}.jpg")
     config = PipelineConfig(
         image_dir=str(tmp_path), dataset_id="d", n_landmarks=30, rad_cut=20.0,

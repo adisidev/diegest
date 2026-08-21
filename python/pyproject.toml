@@ -24,9 +24,17 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+# Local web UI (see the "Web UI" section of README.md). Optional so the CLI and
+# library keep a numeric-only dependency set.
+web = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "httpx>=0.27",
+]
 
 [project.scripts]
 diegest = "diegest.cli:main"
+diegest-web = "diegest.web.serve:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -34,11 +42,21 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/diegest"]
+artifacts = ["src/diegest/web/static/*"]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    # The API tests use FastAPI's TestClient, which needs httpx.
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "httpx>=0.27",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    # Starlette's TestClient warns about its own httpx dependency; nothing we control.
+    "ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
