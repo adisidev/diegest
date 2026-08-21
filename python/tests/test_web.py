@@ -503,3 +503,120 @@ def test_dataset_generation_token_changes_on_reload(client, tiny_dataset, tmp_pa
 
 def test_index_page_busts_the_frame_cache_with_the_generation(client):
     assert "g=${data.generation}" in client.get("/").text
+
+
+# --------------------------------------------------------------------------- #
+# regressions found by driving the real UI with Playwright
+# --------------------------------------------------------------------------- #
+
+def test_unwritable_output_dir_is_refused_before_the_run_starts(loaded):
+    """Fail fast, not after the whole O(n^2) stage.
+
+    The original code created the output directory only after run_pipeline
+    returned, so a bad path cost a full run before reporting anything.
+    """
+    response = loaded.post(
+        "/api/run",
+        json={"n_landmarks": 20, "rad_cut": 20, "output_dir": "/proc/nope/nope"},
+    )
+    assert response.status_code == 400
+    assert "Cannot write to" in response.json()["detail"]
+    # Nothing was started, so the job record is untouched and the slot is free.
+    assert loaded.get("/api/run").json()["status"] == "idle"
+
+
+def test_refused_output_dir_leaves_the_run_slot_free(loaded, tmp_path):
+    loaded.post("/api/run", json={"n_landmarks": 20, "rad_cut": 20, "output_dir": "/proc/x"})
+    ok = loaded.post(
+        "/api/run",
+        json={"n_landmarks": 20, "rad_cut": 20, "output_dir": str(tmp_path / "out"), "workers": 1},
+    )
+    assert ok.status_code == 200
+    job, _ = wait_for_run(loaded)
+    assert job["status"] == "done", job["error"]
+
+
+def test_blank_output_dir_falls_back_to_the_default(loaded, tmp_path, monkeypatch):
+    """The page sends outdir.value.trim(), which can be empty."""
+    monkeypatch.chdir(tmp_path)
+    response = loaded.post(
+        "/api/run", json={"n_landmarks": 15, "rad_cut": 20, "output_dir": "   ", "workers": 1}
+    )
+    assert response.status_code == 200
+    assert response.json()["output_dir"].endswith(DEFAULTS["output_dir"])
+    job, _ = wait_for_run(loaded)
+    assert job["status"] == "done", job["error"]
+
+
+def test_finished_job_survives_a_reload(loaded, tmp_path):
+    """GET /api/state must carry a completed job so the page can restore it.
+
+    The page used to render the job only while it was *running*, so refreshing
+    after a run silently discarded the result and its output paths.
+    """
+    loaded.post(
+        "/api/run",
+        json={"n_landmarks": 20, "rad_cut": 20, "output_dir": str(tmp_path / "out"), "workers": 1},
+    )
+    wait_for_run(loaded)
+    restored = loaded.get("/api/state").json()["job"]
+    assert restored["status"] == "done"
+    assert restored["matrix_path"] and restored["labels_path"]
+    assert restored["output_dir"] == str(tmp_path / "out")
+    assert restored["fraction"] == 1.0
+
+
+def test_index_page_restores_any_non_idle_job(client):
+    body = client.get("/").text
+    assert 'current.job.status !== "idle"' in body
+    assert "startPolling()" in body
+
+
+def test_index_page_declares_an_inline_favicon(client):
+    """No /favicon.ico request, so no 404 in the browser console on every load."""
+    body = client.get("/").text
+    assert 'rel="icon"' in body
+    assert "data:image/svg+xml" in body
+
+
+def test_index_page_unblocks_fieldset_min_width(client):
+    """Fieldsets default to min-inline-size: min-content.
+
+    A long die folder name (55;001_55;030_55;050_...) otherwise stretched the
+    Navigation fieldset past the 330 px panel, pushing Next, the jump box and
+    the Go button off-screen and hiding the group label entirely.
+    """
+    body = client.get("/").text
+    fieldset_css = body.split("fieldset {")[1].split("}")[0]
+    assert "min-width: 0" in fieldset_css
+
+
+def test_index_page_truncates_long_metadata_values(client):
+    body = client.get("/").text
+    kv_css = body.split(".kv span:last-child {")[1].split("}")[0]
+    assert "text-overflow: ellipsis" in kv_css
+    assert "min-width: 0" in kv_css
+
+
+def test_index_page_sizes_the_frame_before_the_bitmap_arrives(client):
+    """Setting img width/height from the payload stops the overlay stretching.
+
+    Without it, navigating between frames of different widths left the <img> at
+    the previous frame's size while the SVG viewBox had already switched, so the
+    keypoints visibly skewed until the PNG decoded.
+    """
+    body = client.get("/").text
+    assert "ui.frame.width = data.width" in body
+    assert "ui.frame.height = data.height" in body
+    assert "function fitView()" in body
+
+
+def test_preview_payload_carries_everything_the_overlay_needs(loaded):
+    """The page sizes its box from this payload, so these fields are load-bearing."""
+    data = loaded.get(
+        "/api/preview/0", params={"n_landmarks": 20, "rad_cut": 20}
+    ).json()
+    for key in ("width", "height", "generation", "index", "n_images", "keypoints", "roi"):
+        assert key in data, key
+    assert isinstance(data["width"], int) and data["width"] > 0
+    assert isinstance(data["height"], int) and data["height"] > 0
