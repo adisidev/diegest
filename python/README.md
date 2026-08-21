@@ -4,6 +4,8 @@ A Python port of the MATLAB image-dissimilarity stage of [diegest](../README.md)
 
 It does everything `matlab/pipeline/main.m` does — load a dataset, preprocess and landmark every image with Gaussian-process keypoints, describe those keypoints with SIFT, match and geometrically filter every image pair, and combine the Procrustes distances and match counts into one distance matrix — and writes the same two CSV files, so the R clustering stage in `R/clustering/` consumes the output unchanged. No MATLAB, no VLFeat, no toolbox licences.
 
+There is a [web UI](#web-ui) too, replacing the MATLAB App Designer front end: live sliders for the two dataset-dependent parameters with the keypoint overlay redrawing as you drag, then a one-button estimation run.
+
 The MATLAB sources are untouched and remain the reference implementation. Every module here names the `.m` file it stands in for, and the judgement calls are documented below and in the module docstrings.
 
 ## Install
@@ -16,6 +18,12 @@ uv sync
 ```
 
 That creates `.venv` with numpy, scipy, opencv-python, scikit-image, h5py and pillow, and installs `diegest` in editable mode with a `diegest` console script.
+
+Add `--extra web` for the [web UI](#web-ui), which pulls in FastAPI and uvicorn and adds a `diegest-web` script:
+
+```sh
+uv sync --extra web
+```
 
 ## Usage
 
@@ -79,6 +87,63 @@ The top-level README reports roughly an hour for the MATLAB stage on the obverse
 
 Peak memory is dominated by holding the decoded dataset: 2.9 GiB for the 1,606 obverses (768 M pixels as `float32`), plus roughly `n_landmarks × 128 × 4` bytes of descriptors per image per worker for the pairwise stage — 250 MB per worker at 300 landmarks and 1,606 images. Use `--workers` to trade throughput for memory.
 
+## Web UI
+
+`diegest-web` is a local, single-user web front end for the same pipeline — the replacement for the MATLAB App Designer app (`diegest.mlapp`) that shipped with the original: point it at a dataset, scrub through the coins with the keypoint overlay drawn on top, tune the two dataset-dependent parameters until the keypoints look right, then launch the full estimation.
+
+It is an optional extra so the library and CLI keep a numeric-only dependency set:
+
+```sh
+cd python
+uv sync --extra web
+uv run diegest-web
+```
+
+That prints `diegest web UI: http://127.0.0.1:8765/`. Open it. `--port` moves it, `--source PATH` loads a dataset at startup, `--open` launches your browser, and `--host` exists but should stay on loopback: the app reads the local filesystem by design and has no authentication, so don't expose the port.
+
+### Controls
+
+**Dataset.** A text field for a path, because this is a local tool reading the local filesystem — either a directory of per-die subfolders of `.jpg` files or a schema `.mat` dataset. **Load** decodes it and reports the image and group counts. Loading a second dataset replaces the first.
+
+**n_landmarks** and **rad_cut** sliders, each paired with an editable number box (type a value and press Enter, or drag). These are the two parameters the paper says are dataset-dependent and worth tuning; everything else is a pipeline default and is not exposed. The overlay redraws as you drag.
+
+**Navigation.** Prev/Next wrap around the dataset like the MATLAB app's buttons did, ← and → arrow keys do the same, and a "go to #" box jumps to an index. The bar above the image shows `i / N`, the filename, the frame size, the keypoint count, and how long landmark selection took; the panel shows the source folder and the group (die) label.
+
+**Estimation.** An output directory field (default `results/python`) and **Run estimation**, which starts the full pipeline — descriptors, all pairs, combination — as a background job at the current slider values. A progress bar and a status line report the stage, pairs done/total, elapsed time and ETA; on completion the two output paths appear, ready to hand to the R clustering stage. Only one estimation runs at a time; a second request is refused rather than queued.
+
+### What the overlay shows
+
+Red dots are the GP keypoints, in the order the greedy selection picked them — so raising `n_landmarks` only ever adds dots, never moves the existing ones. The dashed circle is the region of interest: relief outside it is zeroed before selection, so a *larger* `rad_cut` gives a *smaller* circle and excludes more of the coin edge and legend. The radius is `(min(frame dimensions) − rad_cut) / 2` on the Laplacian-weight array, which is why 2 pixels of `rad_cut` buy 1 pixel of radius. Push `rad_cut` far enough and the region collapses; the payload flags that and the status line says so, because the keypoints it returns then mean nothing.
+
+The image behind the dots is the *preprocessed* frame (cropped, scaled to height 380, TV-denoised, CLAHE'd, TV-denoised again) — what the landmark stage actually sees, not the source photograph.
+
+### Why the sliders can be live
+
+Preprocessing depends on none of the landmark parameters, so the server caches the preprocessed frame per image index and re-runs only `get_landmarks` when a slider moves. On the RIC I² 55 reverses a preview against a cached frame takes 40–90 ms over HTTP (300 keypoints at the upper end), and the browser debounces at 90 ms, so a drag tracks the cursor. The first visit to an image adds preprocessing, another ~30 ms.
+
+The MATLAB app could not work this way: its "Calculate Keypoints" button ran landmark selection over the *whole dataset* before it could show you one coin, so trying a different `rad_cut` meant another full pass and another progress dialog. Reordering the work — lazily, per displayed image — is the entire difference.
+
+### Endpoints
+
+Handy if you want to script against it; `/api/docs` serves the generated OpenAPI page.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /` | the single-page UI |
+| `GET /api/defaults` | pipeline defaults and slider bounds, so the page has one source of truth |
+| `GET /api/state` | dataset summary plus the estimation job snapshot |
+| `POST /api/load` | `{"source": path}` — load a directory or `.mat` |
+| `GET /api/image/{i}` | the preprocessed frame as an 8-bit greyscale PNG |
+| `GET /api/preview/{i}?n_landmarks=&rad_cut=` | keypoints, ROI circle, and image metadata as JSON |
+| `POST /api/run` | start the estimation: `n_landmarks`, `rad_cut`, `output_dir`, optional `workers` |
+| `GET /api/run` | poll progress: stage, done/total, elapsed, ETA, output paths, error |
+
+The web layer calls the same `run_pipeline`, `write_distance_csv` and `write_labels_csv` the CLI does; the only pipeline change it needed was an optional progress callback and splitting `preprocess_image` out of `prepare_image`. Matrices it writes are identical to the CLI's — the RIC I² 55 validation reproduces to the digit (Pearson 0.9732, Spearman 0.9775) through either entry point.
+
+### Not carried over from the MATLAB app
+
+The App Designer version had `inner_rad` and `outer_rad` fields alongside `rad_cut`, for an annulus-mask variant of the region of interest — keypoints restricted to a ring rather than a disc. That variant is not part of the public pipeline in `matlab/pipeline/` (`get_KWtrace` only implements the single-disc `rad_cut` mask), so it is not reproduced here. Its `Console` panel is replaced by the status line, and its clipboard copy of the output name by the output paths shown on completion.
+
 ## Architecture
 
 | Module | Replaces | Notes |
@@ -95,6 +160,10 @@ Peak memory is dominated by holding the decoded dataset: 2.9 GiB for the 1,606 o
 | `dataset.py` | `matlab/data/load_image_dataset.m`, `helper_functions/read_grouped_images.m` | v7.3 MAT via h5py |
 | `pipeline.py` | `main.m`'s driver | process pool in place of `parfor`, MATLAB-compatible CSV writers |
 | `cli.py` | `main.m`'s `getenv` block | environment variables plus argparse flags |
+| `web/app.py` | `diegest.mlapp`'s callbacks | FastAPI routes; see [Web UI](#web-ui) |
+| `web/state.py` | the app's `images`/`prepared_images` properties | loaded dataset, preprocessed-frame cache, estimation job record |
+| `web/serve.py` | `runStartupFcn` | `diegest-web` console script |
+| `web/static/index.html` | `createComponents` | the whole front end: no build step, no external requests |
 | `scripts/compare_with_matlab.py` | — | parity/quality report against a saved MATLAB matrix |
 
 ## Parity notes
@@ -287,7 +356,7 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 uv run pytest
 ```
 
-150 cases, all fast (under 4 s total) and none requiring MATLAB:
+184 cases, all fast (about 5 s total) and none requiring MATLAB or a browser:
 
 * **Kernels** — RBF kernels against their closed forms, the stacked-kernel index layout, and the separability identity against a literal transcription of the MATLAB triple loop.
 * **TV flow** — MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio, iteration-cap, monotonicity and edge-preservation behaviour.
@@ -299,3 +368,4 @@ uv run pytest
 * **Combination and I/O** — the min-max transform's `Inf` handling, monotonicity in each ingredient, the upper-triangular structure the R stage expects, and the CSV/naming contract.
 * **Substitute rejection** (`test_substitutes.py`) — runs `denoise_tv_chambolle`, `equalize_adapthist` and `cv2.resize` side by side with the port and measures how far they diverge, so the reimplementations are justified empirically rather than by assertion.
 * **Integration** — both dataset loaders (the MAT case skips if Git LFS has not been pulled), preprocessing and describing a real coin, and a full driver run on synthetic dies that checks same-die pairs come out closer and the written CSVs round-trip.
+* **Web API** (`test_web.py`, skipped without the `web` extra) — every endpoint through FastAPI's `TestClient` against a synthetic two-die dataset, with no browser automation: the page serves with its controls present, load classifies directories against `.mat` files and reports bad paths, previews honour both sliders and reuse the cached frame, the ROI geometry and the greedy-prefix and determinism properties of the keypoints hold, a full estimation is polled to completion and its CSVs checked against MATLAB's contract, the single-run lock refuses a second start and releases afterwards, and a failing pipeline surfaces in the job record instead of vanishing in the thread.
