@@ -16,7 +16,7 @@ def ubcmatch(d1: np.ndarray, d2: np.ndarray, thresh: float = 1.5):
 
     For every descriptor of ``d1`` finds the nearest and second-nearest
     descriptor in ``d2`` and keeps the match when
-    ``thresh * best <= second``. Two details of the VLFeat implementation matter
+    ``thresh * best < second``. Two details of the VLFeat implementation matter
     and are reproduced here:
 
     * the comparison is on **squared** Euclidean distances, not distances -- the
