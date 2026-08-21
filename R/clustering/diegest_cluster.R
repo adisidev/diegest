@@ -296,8 +296,12 @@ rp.soln <- tryCatch(
 	  optimx(
 	    par = c(r.guess, p.guess),
 	    fn = moments_K_for_optimx, method = "L-BFGS-B",
-	    lower = c(0, 0),
-	    upper = c(Inf, 1),
+	    # Search the open interval. pi_K_conditional() is degenerate at p = 0
+	    # and p = 1 (and at r = 0), so a closed box lets L-BFGS-B evaluate the
+	    # objective at NaN and abandon the search -- which is exactly what it
+	    # did at p = 1, dropping the whole fit to the fallback guesses below.
+	    lower = c(1e-6, 1e-6),
+	    upper = c(Inf, 1 - 1e-9),
 	    itnmax = 100,
 	    parms = c(N, K.mean, K.var)
 	  )

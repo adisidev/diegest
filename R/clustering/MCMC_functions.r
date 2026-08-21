@@ -15,12 +15,34 @@ format_time <- function (secs) {
 ############# Microclustering prior #############
 ## Conditional distribution for number of clusters
 ## given r and p
+##
+## The unnormalised weight is
+##     (1-p)^(r*K) * p^(n-K) / ((n-K) * beta(r*K, n-K))
+## which must be evaluated in log space. On the raw scale both p^(n-K) and
+## beta(r*K, n-K) underflow to zero once n is more than a few hundred, so every
+## entry becomes 0/0 = NaN: clean at n = 125, entirely NaN at n = 1000 and
+## above. That silently defeats the moment matching in the driver --
+## moments_K_for_optimx() returns NaN, optimx cannot move, and the fallback
+## r/p guesses are used instead of solved values for any dataset of roughly a
+## thousand coins or more.
+##
+## The distribution is genuinely degenerate at p = 0 and p = 1, where it still
+## reports NaN, exactly as the raw-scale version did. The driver therefore
+## searches the open interval; see the optimx bounds in diegest_cluster.R.
 pi_K_conditional = function(r, p, n) {
-	probs = numeric(n)
-	for (K in 1:(n-1)) {
-		probs[K] = (1-p)^(r*K) * p^(n-K) / ((n-K) * beta(r*K, n-K))
+	K = 1:(n-1)
+	logprobs = r * K * log1p(-p) + (n - K) * log(p) - log(n - K) -
+	           lbeta(r * K, n - K)
+	logprobs = c(logprobs, r * n * log1p(-p))
+	# Subtract the maximum before exponentiating, so the largest weight is
+	# exp(0) = 1 and the rest decay from there; the shift cancels in the
+	# normalisation. A non-finite maximum means the whole vector is degenerate
+	# (p = 1, say), which the raw-scale version also reported as NaN.
+	max_logprob = max(logprobs)
+	if (!is.finite(max_logprob)) {
+		return (rep(NaN, n))
 	}
-	probs[n] = (1-p)^(r*n)
+	probs = exp(logprobs - max_logprob)
 	probs = probs/sum(probs)
 	return (probs)
 }
