@@ -86,6 +86,8 @@ def _run_estimation(state: AppState, config: PipelineConfig, output_dir: Path) -
         result = run_pipeline(config, verbose=False, progress=progress)
 
         job.stage = "writing"
+        # The directory was already created and probed by the route before this
+        # thread started, so a failure here is genuinely unexpected.
         output_dir.mkdir(parents=True, exist_ok=True)
         labels_path = output_dir / f"{result.output_name}_labels.csv"
         matrix_path = output_dir / f"{result.output_name}.csv"
@@ -177,12 +179,26 @@ def create_app(state: AppState | None = None) -> FastAPI:
         except DatasetNotLoaded as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
+        # Create and probe the output directory *before* committing to the run.
+        # Doing it after run_pipeline meant an unwritable path was only reported
+        # once the whole O(n^2) stage had finished -- minutes of wasted work on a
+        # real dataset, for a mistake that is knowable up front.
+        output_dir = Path(request.output_dir.strip() or DEFAULTS["output_dir"]).expanduser()
+        try:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            probe = output_dir / ".diegest-write-test"
+            probe.touch()
+            probe.unlink()
+        except OSError as exc:
+            raise HTTPException(
+                status_code=400, detail=f"Cannot write to {output_dir}: {exc}"
+            ) from exc
+
         if not state.try_acquire_run():
             raise HTTPException(
                 status_code=409, detail="An estimation is already running."
             )
 
-        output_dir = Path(request.output_dir).expanduser()
         job = state.job
         job.status = "running"
         job.stage = "load"
