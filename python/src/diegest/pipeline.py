@@ -162,17 +162,36 @@ def _pair_row(i: int) -> tuple[int, np.ndarray, np.ndarray]:
 # driver
 # --------------------------------------------------------------------------- #
 
+_LAST_PROGRESS = [0.0]
+_PROGRESS_INTERVAL = 0.5
+
+
 def _progress(done: int, total: int, label: str, start: float) -> None:
-    elapsed = time.monotonic() - start
+    """MATLAB's textProgressBar equivalent.
+
+    Throttled to twice a second, and line-buffered rather than carriage-returned
+    when stderr is not a terminal, so redirected logs stay readable.
+    """
+    now = time.monotonic()
+    final = done >= total
+    if not final and now - _LAST_PROGRESS[0] < _PROGRESS_INTERVAL:
+        return
+    _LAST_PROGRESS[0] = now
+
+    elapsed = now - start
     rate = done / elapsed if elapsed > 0 else 0.0
     eta = (total - done) / rate if rate > 0 else float("nan")
-    sys.stderr.write(
-        f"\r{label}: {done}/{total} ({100.0 * done / total:5.1f}%) "
-        f"elapsed {elapsed:7.1f}s eta {eta:7.1f}s   "
+    line = (
+        f"{label}: {done}/{total} ({100.0 * done / total:5.1f}%) "
+        f"elapsed {elapsed:7.1f}s eta {eta:7.1f}s"
     )
+    if sys.stderr.isatty():
+        sys.stderr.write("\r" + line + "   ")
+        if final:
+            sys.stderr.write("\n")
+    else:
+        sys.stderr.write(line + "\n")
     sys.stderr.flush()
-    if done == total:
-        sys.stderr.write("\n")
 
 
 def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult:
