@@ -273,7 +273,7 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 4. **Dataset revision.** The validation reference was computed on an older revision of the RIC I² 55 images (125 vs the shipped 130), so five images have no counterpart and any re-cropping of the shared ones contributes to the residual disagreement.
 5. **CLAHE tile padding.** The exact border split MATLAB uses to make tile sizes integral and even is undocumented and reconstructed (see above). It agrees exactly for the fixed height of 380; image widths vary, so the tile grid can land one pixel differently.
 6. **Floating-point paths.** MATLAB runs the resize/TV/CLAHE chain in `single`; so do we, but `imresize` accumulates in `float64` before the cast, and BLAS/reduction orders differ. The TV flow's stopping rule is data dependent, so a borderline image can take one iteration more or fewer. (The loaders' `float32` rather than `double` storage is *not* one of these: `prepare_images.m` casts to `single` immediately and the intervening `im_cut` only tests for exact inequality, so the result is bit-identical — checked on real coins in `tests/test_integration.py`.)
-7. **Degenerate landmark surfaces.** If `n_landmarks` exceeds the number of pixels with non-zero prior variance (a very large `rad_cut`, or a nearly flat image), the Schur normaliser is zero and the update produces `inf`/`nan`. MATLAB behaves the same way and equally silently; the port does not warn either. Choose `rad_cut` so the region of interest is not degenerate.
+7. **Degenerate landmark surfaces.** If `n_landmarks` exceeds the number of pixels with non-zero prior variance (a very large `rad_cut`, or a nearly flat image), the Schur normaliser is zero and the update produces `inf`/`nan` in the posterior surface. MATLAB does this too and equally silently, and because its `max` skips NaN it keeps selecting real maxima; the port matches that (`argmax_column_major` is NaN-aware) and stays quiet. Only an *entirely* NaN surface is an error, and there the port raises a message naming the cause where MATLAB would fail on an empty index.
 8. **Tie-breaking beyond the argmax.** `matlab_compat.argmax_column_major` restores MATLAB's order for the landmark search, and `numpy.unique`/stable sorts match MATLAB's `unique`/`sortrows` in the matching stage, but exact ties elsewhere (equal descriptor distances, equal quadrant scores) are not guaranteed to resolve identically.
 9. **`im_cut`'s dead threshold.** Reproduced as a no-op for [0, 1] input, which is what both loaders produce. A caller passing 0–255 pixels would get MATLAB's intended near-white flattening; nothing in the pipeline does.
 
@@ -283,11 +283,11 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 uv run pytest
 ```
 
-147 cases, all fast (under 4 s total) and none requiring MATLAB:
+150 cases, all fast (under 4 s total) and none requiring MATLAB:
 
 * **Kernels** — RBF kernels against their closed forms, the stacked-kernel index layout, and the separability identity against a literal transcription of the MATLAB triple loop.
 * **TV flow** — MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio, iteration-cap, monotonicity and edge-preservation behaviour.
-* **MATLAB primitives** — `imresize` exactness on affine images and its antialiasing, CLAHE clipping and pixel-count conservation, mapping monotonicity, fixed-range semantics, the 380-row tile padding, and column-major argmax tie-breaking.
+* **MATLAB primitives** — `imresize` exactness on affine images and its antialiasing, CLAHE clipping and pixel-count conservation, mapping monotonicity, fixed-range semantics, the 380-row tile padding, and column-major and NaN-aware argmax tie-breaking.
 * **Landmarks** — `im_cut`'s row/column masks, `im_to_width`'s aspect handling, the region-of-interest geometry, and the greedy selection checked keypoint-for-keypoint against the transcribed MATLAB loop.
 * **Descriptors** — the VLFeat→OpenCV size, layer and frame-ordering mapping (including an arithmetic check that layer 3 is the level VLFeat itself would pick), the 0–255 descriptor range, border keypoints, and translation equivariance.
 * **Matching** — the ratio test's squared-distance semantics and strictness, the strongest-claimant de-duplication and its output ordering, and the geometric filter's displacement bound, opportunistic tightening and per-quadrant direction voting on synthetic correspondences.

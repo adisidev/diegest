@@ -83,10 +83,27 @@ def conv2_same_separable(im: np.ndarray, v: np.ndarray) -> np.ndarray:
 def argmax_column_major(a: np.ndarray) -> tuple[int, int]:
     """MATLAB ``[r, c] = find(a == max(max(a)))`` taking the first hit.
 
-    MATLAB scans in column-major order, so on ties it returns the smallest
-    column first. Returns 0-based indices.
+    Two MATLAB behaviours to match, both of which plain ``numpy.argmax`` gets
+    wrong for this purpose:
+
+    * MATLAB scans in **column-major** order, so on ties it returns the smallest
+      column first, where ``numpy.argmax`` returns the smallest row.
+    * MATLAB's ``max`` **ignores NaN**, and ``NaN == x`` is false, so a NaN can
+      never be selected. ``numpy.argmax`` propagates NaN and would return the
+      first NaN position instead. NaNs do arise here: the greedy landmark update
+      divides by a prior variance that is zero once the region of interest is
+      exhausted.
+
+    Returns 0-based indices.
     """
-    flat = int(np.argmax(a.ravel(order="F")))
+    flat_view = a.ravel(order="F")
+    if np.isnan(flat_view).all():
+        raise ValueError(
+            "no non-NaN maximum: the posterior variance surface is entirely NaN, "
+            "which means the region of interest holds no usable pixels "
+            "(try a smaller rad_cut or fewer landmarks)"
+        )
+    flat = int(np.nanargmax(flat_view))
     r, c = np.unravel_index(flat, a.shape, order="F")
     return int(r), int(c)
 

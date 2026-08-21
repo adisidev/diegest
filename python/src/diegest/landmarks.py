@@ -160,13 +160,18 @@ def get_landmarks(
     normaliser = prior[row, col]
     surface = prior.copy()
 
+    # A zero normaliser means the prior variance at the selected point is zero,
+    # which happens when n_landmarks exceeds the number of pixels inside the
+    # region of interest with any Laplacian response. MATLAB divides by zero
+    # there just as silently, so stay quiet rather than diverge.
     for i in range(1, n_landmarks):
         # KW_s[m, n] = (K W K)[p*, p* + (m - c, n - c)] over the local window.
         window = w_pad[row : row + side, col : col + side] * kernels.gaussian_window
         kw_s = kernels.shift @ window @ kernels.shift
 
         padded = np.pad(surface, c, mode="constant", constant_values=0.0)
-        padded[row : row + side, col : col + side] -= (kw_s * kw_s) / normaliser
+        with np.errstate(divide="ignore", invalid="ignore"):
+            padded[row : row + side, col : col + side] -= (kw_s * kw_s) / normaliser
         surface = padded[c:-c, c:-c]
 
         row, col = argmax_column_major(surface)

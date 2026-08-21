@@ -35,6 +35,28 @@ def test_argmax_column_major_breaks_ties_the_way_matlab_does():
     assert np.unravel_index(np.argmax(a), a.shape) == (0, 2)
 
 
+def test_argmax_column_major_ignores_nan_like_matlab_max():
+    """MATLAB's max skips NaN and `NaN == x` is false, so NaN is never selected.
+
+    numpy's argmax would return the NaN's position. The greedy landmark update
+    produces NaNs once the region of interest is exhausted, so this matters.
+    """
+    a = np.array([[np.nan, 1.0], [2.0, np.nan]])
+    assert argmax_column_major(a) == (1, 0)
+    assert np.unravel_index(np.argmax(a), a.shape) == (0, 0)
+
+
+def test_argmax_column_major_ignores_negative_infinity():
+    a = np.array([[-np.inf, -5.0], [-np.inf, -np.inf]])
+    assert argmax_column_major(a) == (0, 1)
+
+
+def test_argmax_column_major_rejects_an_all_nan_surface():
+    """MATLAB's find returns empty here and then errors on the index; we say why."""
+    with pytest.raises(ValueError, match="entirely NaN"):
+        argmax_column_major(np.full((3, 3), np.nan))
+
+
 # --------------------------------------------------------------------------- #
 # conv2
 # --------------------------------------------------------------------------- #
