@@ -261,7 +261,9 @@ Runtime for the full obverse set: **113 s** wall clock (3.3 s load, 21.1 s prepr
 
 ### End-to-end through the R clustering stage
 
-The port's output was also run through `R/clustering/diegest_cluster.R` unmodified, which is the real test of the CSV contract: the script read both files, symmetrised the matrix, fitted the gamma mixtures, ran the chaperones MCMC, and produced a SALSO point estimate and an NMI against the folder grouping without any adaptation.
+The port's output was run through `R/clustering/diegest_cluster.R` unmodified, which is the real test of the CSV contract: the script read both files by itself, symmetrised the matrix, fitted the gamma mixtures to the within- and cross-cluster distance sets, ran the chaperones MCMC, and produced a SALSO point estimate plus an NMI against the folder grouping — no adaptation, no edits to the R code.
+
+One incidental note if you reproduce this. `diegest_cluster.R` runs the MCMC in 100,000-iteration chunks and treats the first half of `n_iter` as burn-in, so any `n_iter` of 200,000 or more (including the shipped `config/clustering_hyperparameters.csv` value of 750,000) makes the *first* chunk pure burn-in. `microclustering` then computes `nsamp = floor((niter - burnin) / thin) = 0` and its co-clustering loop runs `for (i in 1:0)`, which in R is `c(1, 0)` — so it indexes row 1 of a zero-row matrix and dies with `subscript out of bounds`. This is a pre-existing bug in the R driver's chunking, unrelated to which pipeline produced the matrix; the validation run used `n_iter = 100,000` (one chunk, half burn-in, half samples) to stay clear of it.
 
 ## Known differences from MATLAB
 
