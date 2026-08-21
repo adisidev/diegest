@@ -30,6 +30,7 @@ The pipeline has two stages:
 | Path | Purpose |
 | --- | --- |
 | `matlab/pipeline/` | Dissimilarity pipeline (GP keypoints → SIFT → Procrustes) |
+| `matlab/app/` | App Designer GUI over the dissimilarity stage, with keypoint preview |
 | `matlab/data/` | Dataset exporter, schema validator, and loader |
 | `R/clustering/` | Bayesian distance microclustering and SALSO summary |
 | `config/` | Clustering hyperparameters |
@@ -42,6 +43,7 @@ The pipeline has two stages:
 - **MATLAB** (developed with R2021b) with the Image Processing, Statistics and
   Machine Learning, and Parallel Computing toolboxes, plus
   [VLFeat 0.9.21](https://www.vlfeat.org) (run its `vl_setup` before the driver).
+  The same requirements cover the optional GUI in `matlab/app/`, which wraps step 2 below and adds an interactive keypoint preview; see `matlab/app/README.md`.
 - **R** with `aricode`, `beepr`, `bmixture`, `cluster`, `cowplot`, `ggplot2`,
   `gtools`, `hms`, `import`, `msm`, `mvtnorm`, `optimx`, `plyr`, `readr`,
   `reshape2`, `rootSolve`, `salso`, `Rtsne`, `viridis`, and `viridisLite`.
