@@ -166,15 +166,15 @@ distM <- distM + t(distM)
 # Why is this here?
 # distM <- distM - 1
 
-# get maximum non-Inf-value, number and indices of the Inf values
-# replace infinities with 1.01 (as normalised between 0 and 1)
+# Pairs with no usable match get an infinite dissimilarity from the MATLAB
+# stage. Replace them with 1.01 -- just above the normalised maximum of 1 --
+# and then scale everything by 10, so an unmatched pair ends up at exactly
+# 10.1 against a maximum finite distance of 10. It is a single value, not a
+# spread: on the bundled 125-coin reverse matrix, 880 of the 7,750 pairs
+# (11.4%) sit at 10.1.
 distM[distM == Inf] <- 1.01
 distM <- distM * 10
 matrixplot(distM)
-
-# distM[lower.tri(distM)] <- (distM[upper.tri(distM)])
-# count.inf <- length(which(distM == Inf))
-idx.inf <- lower_tri_part(distM) == Inf
 
 #########################################################
 ## INFO ABOUT TRUTH, IF KNOWN
@@ -206,47 +206,25 @@ plot_histogram(dist.df$dist, binwidth = 0.1)
 plot_histogram(dists, binwidth = 0.1)
 
 ###############################################################################
-# Replace the INF distances by distributing them to the right of the max peak
-# (to be eyeballed and manually entered)
-
-# Visually get the maximum of the histogram and put it in the lower bound of
-# the uniform distribution
-# newValues = runif(sum(idx.inf), 4.5, 100)
-# # newValues = runif(sum(idx.inf), 6, 10*distance.max)
-# # 6: lower bound, from eye balling (middle of distribution)
-# # try making long tail
+# There used to be a block here that spread the unmatched (former Inf) pairs
+# over runif(n_inf, diff_die_mode, 10) instead of leaving them stacked on the
+# single value 10.1. It never ran: `idx.inf <- lower_tri_part(distM) == Inf`
+# was evaluated *after* `distM[distM == Inf] <- 1.01` above, so idx.inf was
+# always all-FALSE, n_inf was always 0, and `replace()` was a no-op. Every
+# published result therefore has its unmatched pairs at exactly 10.1, which is
+# what the comments above now describe.
 #
-# dists.noInf = replace(dists,idx.inf,newValues)
-#
-# # if unknown data
-# plot_histogram(dists, binwidth=0.1)
+# The dead code is removed rather than repaired: making it work would inject
+# randomness into the distance matrix that no published run ever had, and
+# would need the lower bound eyeballed per dataset. Removing it changes
+# nothing numerically -- runif(0, ...) draws no random numbers, so even the
+# random stream is untouched.
 
-# Function to find the mode rounded to one decimal place
-find_rounded_mode <- function(x) {
-	# Round the input to one decimal place
-	rounded_x <- round(x, 1)
-
-	# Create a frequency table and sort it in descending order
-	freq_table <- sort(table(rounded_x), decreasing = TRUE)
-
-	# Extract the mode
-	mode_value <- as.numeric(names(freq_table)[1])
-
-	return(mode_value)
-}
-
-diff_die_mode = find_rounded_mode(dists[dists < 10.1])
-n_inf = sum(idx.inf)
-
-# default
+# View the distance distribution below the unmatched-pair spike at 10.1
 plot_histogram(dists[dists < 10.1], binwidth=0.1)
 
-newValuesTo10 = runif(n_inf, diff_die_mode, 10)
-dists.noInf = replace(dists, idx.inf, newValuesTo10)
-plot_histogram(dists.noInf, binwidth=0.1)
-
-dist.df = data.frame("dist" = dists.noInf, "label" = factor(lower_tri_part(trueAdj)))
-dists   = dists.noInf
+# Rebuild distM from its own lower triangle. A no-op on the values (max
+# absolute difference 0), kept because everything downstream reads distM.
 mat = matrix(0, nrow = N, ncol = N)
 mat[lower.tri(mat, diag = FALSE)] = dists
 distM=mat+t(mat)
