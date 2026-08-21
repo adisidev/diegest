@@ -1,0 +1,44 @@
+[project]
+name = "diegest"
+version = "0.1.0"
+description = "Python port of the diegest MATLAB image-dissimilarity pipeline for automatic die analysis of ancient coins"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "../LICENSE" }
+authors = [
+    { name = "Andreas Heinecke" },
+    { name = "Emanuel Mayer" },
+    { name = "Abhinav Natarajan" },
+    { name = "Adi Singhania" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "opencv-python>=4.8",
+    "scikit-image>=0.22",
+    "h5py>=3.10",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+diegest = "diegest.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/diegest"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
