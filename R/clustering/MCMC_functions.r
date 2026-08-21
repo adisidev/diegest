@@ -435,6 +435,11 @@ sample.zi.chaperone.alg.dbg <- function(D, logD, #sims, dataI, dataJ,
 	             (delta2 - 1) * sumLogD_K - szk * lgamma(delta2)
 	    total_L2 = sum(term_k)
 	    pos_of = match(candidate_clusts, K_minus_i)   # candidate position within K_minus_i
+	    # An exact-zero off-diagonal distance puts -Inf in logD and hence in
+	    # term_k, making total_L2 -Inf; the subtraction below would then be
+	    # -Inf - (-Inf) = NaN where the loop this replaces gave -Inf. One check
+	    # per reallocation buys the original's degenerate behaviour back.
+	    total_L2_finite = is.finite(total_L2)
 
 	    # calculate logprobs here
 	    logprobs = numeric(2)
@@ -449,7 +454,11 @@ sample.zi.chaperone.alg.dbg <- function(D, logD, #sims, dataI, dataJ,
 	        sum_log_D = sumLogD_K[pos_of[count]]
 	        log_L_ik1 = lgamma(alpha_ik) - lgamma(alpha) + alpha * log(beta) - alpha_ik * log(beta_ik) + (delta1-1) * sum_log_D - sz[cc] * lgamma(delta1)
 	        # Calculate Log(L_ik2), excluding the candidate's own term
-	        log_L_ik2 = total_L2 - term_k[pos_of[count]]
+	        log_L_ik2 = if (total_L2_finite) {
+	          total_L2 - term_k[pos_of[count]]      # exclude the candidate's own term
+	        } else {
+	          sum(term_k[-pos_of[count]])           # same sum, spelled out
+	        }
 	      } else { # likelihood has only L_ik2 (candidate is empty, so not in K_minus_i)
 	        # prior component
 	        prior_prob = log(length(K_minus_i) + 1) + r * log(1 - p)
