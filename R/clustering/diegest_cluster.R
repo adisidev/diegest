@@ -59,6 +59,16 @@ if (length(data_csv) != 1) {
 output_directory <- dirname(data_csv)
 input_name <- tools::file_path_sans_ext(basename(data_csv))
 
+# Where the checkpoint lives, and whether this invocation is going to resume
+# from it. Both are known this early so the prior fitting below can be skipped
+# on a resume: the checkpoint carries model.params and max_cluster_size, and
+# load() overwrites whatever was computed here anyway, so refitting the two
+# gamma mixtures on every chunk is pure wasted wall clock -- 20+ minutes per
+# resume at obverse scale. --resume-full forces the setup to run again, for a
+# run that crashed before the MCMC started.
+checkpoint_file <- paste0(output_directory, "/", input_name, "_checkpoint.RData")
+resuming <- !flag_restart && !flag_resume_full && file.exists(checkpoint_file)
+
 # Default values for hyperparameters
 
 # Expected number of coins per cluster
@@ -230,171 +240,182 @@ mat[lower.tri(mat, diag = FALSE)] = dists
 distM=mat+t(mat)
 plot_histogram(dist.df$dist, binwidth=0.1)
 
-############################
-## Prior setting for r, p ##
-######################################################
-# Set an initial guess for r and p (by manually entering)
-# e_nk   : guess for the avearge cluster size, and
-# var_nk : guess for the cluster variance
-######################################################
+# The prior fitting below is the expensive, once-per-run part: two bmixgamma
+# fits (1,000,000 and 50,000 iterations) plus a 50,000-draw diagnostic
+# simulation. On a resume the checkpoint already carries the model.params they
+# produce, and load() overwrites anything recomputed here, so refitting is pure
+# waste. Skipping it also removes a latent trap: a checkpoint written without
+# model.params would otherwise let a fresh, different refit survive into a
+# chain that started from the original one.
+if (!resuming) {
 
-# remove plots after this, not relevant to prof mayer or minwoo
-# if condition on plots, with debug
-# collate debug plots and put in separate file
+	############################
+	## Prior setting for r, p ##
+	######################################################
+	# Set an initial guess for r and p (by manually entering)
+	# e_nk   : guess for the avearge cluster size, and
+	# var_nk : guess for the cluster variance
+	######################################################
 
-# Do K-means clustering for expected size and variance
-# e_nk           = 5   #4.5 # guess for expected size of clusters
-e_nk_unshifted <- e_nk - 1
+	# remove plots after this, not relevant to prof mayer or minwoo
+	# if condition on plots, with debug
+	# collate debug plots and put in separate file
 
-# guess for variance of the cluster size (used factor 3 for 645 example)
-# var_nk         = 3
+	# Do K-means clustering for expected size and variance
+	# e_nk           = 5   #4.5 # guess for expected size of clusters
+	e_nk_unshifted <- e_nk - 1
 
-p.guess <- 1 - e_nk_unshifted / var_nk
+	# guess for variance of the cluster size (used factor 3 for 645 example)
+	# var_nk         = 3
 
-if (p.guess > 0) {
-  print("p.guess is okay")
-} else {
-  print("please change e_nk and var_nk")
-}
+	p.guess <- 1 - e_nk_unshifted / var_nk
 
-r.guess <- e_nk * (1 - p.guess) / p.guess
-
-# Plot conditional distribution on K (the number of clusters) with these values
-# plot_graph(pi_K_conditional(r.guess, p.guess, N))
-# Use a guess on K to solve for r and p
-K.mean <- N / e_nk # or 290 on latter experiments
-K.var <- K.mean * 0.1
-# low variance because the variance in r and p will also contribute
-
-# This may lead to an error; in such a case please run line 186, 189
-# TODO: Add try-catch block here
-
-rp.soln <- tryCatch(
-	expr = {
-	  optimx(
-	    par = c(r.guess, p.guess),
-	    fn = moments_K_for_optimx, method = "L-BFGS-B",
-	    # Search the open interval. pi_K_conditional() is degenerate at p = 0
-	    # and p = 1 (and at r = 0), so a closed box lets L-BFGS-B evaluate the
-	    # objective at NaN and abandon the search -- which is exactly what it
-	    # did at p = 1, dropping the whole fit to the fallback guesses below.
-	    lower = c(1e-6, 1e-6),
-	    upper = c(Inf, 1 - 1e-9),
-	    itnmax = 100,
-	    parms = c(N, K.mean, K.var)
-	  )
-	},
-
-# Catch error
-	error = function(e){
-		message(e)
-		message("\noptimx failed, defaulting to guesses.")
-		return(NA)
+	if (p.guess > 0) {
+	  print("p.guess is okay")
+	} else {
+	  print("please change e_nk and var_nk")
 	}
-)
 
-if (length(rp.soln) == 1 || is.na(rp.soln$p1) || is.na(rp.soln$p2)) {
-	# Default to guess
-	r.mean <- r.guess
-  p.mean <- p.guess
-} else {
-	r.mean <- rp.soln$p1
-	p.mean <- rp.soln$p2
+	r.guess <- e_nk * (1 - p.guess) / p.guess
+
+	# Plot conditional distribution on K (the number of clusters) with these values
+	# plot_graph(pi_K_conditional(r.guess, p.guess, N))
+	# Use a guess on K to solve for r and p
+	K.mean <- N / e_nk # or 290 on latter experiments
+	K.var <- K.mean * 0.1
+	# low variance because the variance in r and p will also contribute
+
+	# This may lead to an error; in such a case please run line 186, 189
+	# TODO: Add try-catch block here
+
+	rp.soln <- tryCatch(
+		expr = {
+		  optimx(
+		    par = c(r.guess, p.guess),
+		    fn = moments_K_for_optimx, method = "L-BFGS-B",
+		    # Search the open interval. pi_K_conditional() is degenerate at p = 0
+		    # and p = 1 (and at r = 0), so a closed box lets L-BFGS-B evaluate the
+		    # objective at NaN and abandon the search -- which is exactly what it
+		    # did at p = 1, dropping the whole fit to the fallback guesses below.
+		    lower = c(1e-6, 1e-6),
+		    upper = c(Inf, 1 - 1e-9),
+		    itnmax = 100,
+		    parms = c(N, K.mean, K.var)
+		  )
+		},
+
+	# Catch error
+		error = function(e){
+			message(e)
+			message("\noptimx failed, defaulting to guesses.")
+			return(NA)
+		}
+	)
+
+	if (length(rp.soln) == 1 || is.na(rp.soln$p1) || is.na(rp.soln$p2)) {
+		# Default to guess
+		r.mean <- r.guess
+	  p.mean <- p.guess
+	} else {
+		r.mean <- rp.soln$p1
+		p.mean <- rp.soln$p2
+	}
+
+	# Plot conditional distribution on K with these values
+	# plot_graph(pi_K_conditional(r.mean, p.mean , N))
+	# Use method of moments to set priors for r and p
+	r.variance <- r.mean^2 * 0.1 # * 0.1 # ~30% sdev from the mean
+	p.variance <- p.mean^2 * 0.05 # * 0.05 # ~20% sdev from the mean
+	eta.r <- r.mean^2 / r.variance
+	sig.r <- r.mean / r.variance
+	temp <- p.mean * (1 - p.mean) / p.variance - 1
+	u.p <- p.mean * temp
+	v.p <- (1 - p.mean) * temp
+	# Plot marginal distribution of K using the values set for the priors
+	# plot_graph(pi_K_marginal(eta.r, sig.r, u.p, v.p, N, iters=100000), xlabel="K")
+
+
+	###########################################################################
+	## Set the prior parameters delta1, delta2, alpha, beta, zeta, and gamma ##
+	###########################################################################
+
+	# Split distances into sets A and B
+	mA <- floor(e_nk * (e_nk - 1) / 2 * (N / e_nk))
+	A <- dists[order(dists)][1:mA]
+	mB <- floor((N * (N - 1) / 2 - mA) * 0.9)
+	B <- dists[order(dists, decreasing = T)][1:mB]
+	# Plot sets A and B
+	plot_histogram("A" = A, "B" = B)
+
+	# Make sure the following delta1 and delta2 are greater than one.
+	# Fit a Gamma to A (within cluster)
+
+	# customise iterations for gammaA and B
+	# and burnin = (1/4) * iterations
+
+	gamma_fit_A <- bmixgamma(
+	  A,
+	  k = 1,
+	  iter = A_iter,
+	  # mu = 300, nu = 50, kesi=3, tau=5,
+	  burnin = A_burnin
+	)
+
+	delta1 <- mean(gamma_fit_A$alpha_sample) # Should be above 1
+
+	if (delta1 > 1) {
+	  print("delta1 is okay")
+	} else {
+	  print("please adjust parameters")
+	}
+
+	lambda_mean <- mean(gamma_fit_A$beta_sample)
+	lambda_variance <- var(gamma_fit_A$beta_sample)
+
+	# Fit a Gamma to B (cross-cluster)
+	gamma_fit_B <- bmixgamma(B, k = 1, iter = B_iter, burnin = B_burnin)
+	# kesi=1.25, tau=0.25
+
+	delta2 <- mean(gamma_fit_B$alpha_sample) # Should be above 1
+
+	if (delta2 > 1) {
+	  print("delta2 is okay.")
+	} else {
+	  print("please adjust parameters")
+	}
+
+	theta_mean <- mean(gamma_fit_B$beta_sample)
+	theta_variance <- var(gamma_fit_B$beta_sample)
+
+	# Set alpha, beta, zeta, and gamma using Method of Moments
+	alpha <- lambda_mean^2 / lambda_variance
+	beta <- lambda_mean / lambda_variance
+	zeta <- theta_mean^2 / theta_variance
+	gamma <- theta_mean / theta_variance
+
+	# Debug plots no need to customise
+	# Diagnostic plots
+
+	# Plot simulated distances
+	temp.lambda <- rgamma(50000, alpha, beta)
+	temp.theta <- rgamma(50000, zeta, gamma)
+	temp.same <- numeric(50000)
+	temp.diff <- numeric(50000)
+
+	for (i in 1:50000) {
+	  temp.same[i] <- rgamma(1, delta1, temp.lambda[i])
+	  temp.diff[i] <- rgamma(1, delta2, temp.theta[i])
+	}
+
+	# The Bases of these plots should be similar (even if height is not)
+	# plot_histogram("simulated" = temp.same, "A" = A, type = "density", xlabel = "Within cluster distances")
+	# plot_histogram("simulated" = temp.diff, "B" = B, type = "density", xlabel = "Cross cluster distances")
+
+	# Rerun if necessary (varying iteration and burnin number, maybe adding
+	# hyperparameters) for gamma_fit_A and gamma_fit_B
+	# until simulated fits are satisfactory for A and B (ideally, peaks should align and range for simulation should cover true range)
+
 }
-
-# Plot conditional distribution on K with these values
-# plot_graph(pi_K_conditional(r.mean, p.mean , N))
-# Use method of moments to set priors for r and p
-r.variance <- r.mean^2 * 0.1 # * 0.1 # ~30% sdev from the mean
-p.variance <- p.mean^2 * 0.05 # * 0.05 # ~20% sdev from the mean
-eta.r <- r.mean^2 / r.variance
-sig.r <- r.mean / r.variance
-temp <- p.mean * (1 - p.mean) / p.variance - 1
-u.p <- p.mean * temp
-v.p <- (1 - p.mean) * temp
-# Plot marginal distribution of K using the values set for the priors
-# plot_graph(pi_K_marginal(eta.r, sig.r, u.p, v.p, N, iters=100000), xlabel="K")
-
-
-###########################################################################
-## Set the prior parameters delta1, delta2, alpha, beta, zeta, and gamma ##
-###########################################################################
-
-# Split distances into sets A and B
-mA <- floor(e_nk * (e_nk - 1) / 2 * (N / e_nk))
-A <- dists[order(dists)][1:mA]
-mB <- floor((N * (N - 1) / 2 - mA) * 0.9)
-B <- dists[order(dists, decreasing = T)][1:mB]
-# Plot sets A and B
-plot_histogram("A" = A, "B" = B)
-
-# Make sure the following delta1 and delta2 are greater than one.
-# Fit a Gamma to A (within cluster)
-
-# customise iterations for gammaA and B
-# and burnin = (1/4) * iterations
-
-gamma_fit_A <- bmixgamma(
-  A,
-  k = 1,
-  iter = A_iter,
-  # mu = 300, nu = 50, kesi=3, tau=5,
-  burnin = A_burnin
-)
-
-delta1 <- mean(gamma_fit_A$alpha_sample) # Should be above 1
-
-if (delta1 > 1) {
-  print("delta1 is okay")
-} else {
-  print("please adjust parameters")
-}
-
-lambda_mean <- mean(gamma_fit_A$beta_sample)
-lambda_variance <- var(gamma_fit_A$beta_sample)
-
-# Fit a Gamma to B (cross-cluster)
-gamma_fit_B <- bmixgamma(B, k = 1, iter = B_iter, burnin = B_burnin)
-# kesi=1.25, tau=0.25
-
-delta2 <- mean(gamma_fit_B$alpha_sample) # Should be above 1
-
-if (delta2 > 1) {
-  print("delta2 is okay.")
-} else {
-  print("please adjust parameters")
-}
-
-theta_mean <- mean(gamma_fit_B$beta_sample)
-theta_variance <- var(gamma_fit_B$beta_sample)
-
-# Set alpha, beta, zeta, and gamma using Method of Moments
-alpha <- lambda_mean^2 / lambda_variance
-beta <- lambda_mean / lambda_variance
-zeta <- theta_mean^2 / theta_variance
-gamma <- theta_mean / theta_variance
-
-# Debug plots no need to customise
-# Diagnostic plots
-
-# Plot simulated distances
-temp.lambda <- rgamma(50000, alpha, beta)
-temp.theta <- rgamma(50000, zeta, gamma)
-temp.same <- numeric(50000)
-temp.diff <- numeric(50000)
-
-for (i in 1:50000) {
-  temp.same[i] <- rgamma(1, delta1, temp.lambda[i])
-  temp.diff[i] <- rgamma(1, delta2, temp.theta[i])
-}
-
-# The Bases of these plots should be similar (even if height is not)
-# plot_histogram("simulated" = temp.same, "A" = A, type = "density", xlabel = "Within cluster distances")
-# plot_histogram("simulated" = temp.diff, "B" = B, type = "density", xlabel = "Cross cluster distances")
-
-# Rerun if necessary (varying iteration and burnin number, maybe adding
-# hyperparameters) for gamma_fit_A and gamma_fit_B
-# until simulated fits are satisfactory for A and B (ideally, peaks should align and range for simulation should cover true range)
 
 # Store all plots to diagnose
 dev.off()
@@ -407,14 +428,19 @@ source("MCMC_functions.r")
 # Note: there is an option of setting a maximum cluster size maxsz
 # in the sample.zi.chaperone.alg.dbg function in the MCMC_function file
 
-# Set model parameters (no input needed)
-model.params <- model.param.list(
-  delta1, delta2,
-  alpha, beta, zeta, gamma, eta.r,
-  sig.r, sqrt(r.variance),
-  u.p, v.p,
-  repulsion = T, max_K = 0, init.K = K.mean
-)
+# Set model parameters (no input needed). On a resume these come straight from
+# the checkpoint, loaded below.
+if (!resuming) {
+	model.params <- model.param.list(
+	  delta1, delta2,
+	  alpha, beta, zeta, gamma, eta.r,
+	  sig.r, sqrt(r.variance),
+	  u.p, v.p,
+	  repulsion = T, max_K = 0, init.K = K.mean
+	)
+} else {
+	model.params <- NULL
+}
 
 # Run the MCMC in chunks of 100k iterations
 # Script exits after each chunk - restart to continue from checkpoint
@@ -423,7 +449,7 @@ model.params <- model.param.list(
 chunk_size <- 100000
 total_iters <- n_iter
 burnin_iters <- burnin  # This is n_iter / 2 from line 89
-checkpoint_file <- paste0(output_directory, "/", input_name, "_checkpoint.RData")
+# checkpoint_file and `resuming` were set right after input_name, above.
 
 # Handle checkpoint based on command-line flags
 if (flag_restart && file.exists(checkpoint_file)) {
@@ -433,7 +459,12 @@ if (flag_restart && file.exists(checkpoint_file)) {
   completed_iters <- 0
 } else if (file.exists(checkpoint_file)) {
   message("Loading existing checkpoint...")
-  load(checkpoint_file)  # Loads: result, completed_iters
+  load(checkpoint_file)  # Loads: result, completed_iters, model.params, max_cluster_size, total_iters, burnin_iters
+  if (is.null(model.params)) {
+    stop("Checkpoint ", checkpoint_file, " carries no model.params. It predates ",
+         "the checkpoint format this script writes; re-run with --resume-full ",
+         "to refit the priors, or with --restart to start over.")
+  }
   message(paste0("Resuming from iteration ", completed_iters, " / ", total_iters))
 } else {
   if (flag_resume) {
