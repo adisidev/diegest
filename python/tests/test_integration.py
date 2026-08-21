@@ -64,7 +64,7 @@ def test_read_grouped_images_assigns_group_labels_by_sorted_folder(tmp_path):
     # 1-based index into the sorted unique folders, as MATLAB's unique() gives.
     assert [i.group for i in images] == [1, 2, 2]
     for image in images:
-        assert image.im.dtype == np.float64
+        assert image.im.dtype == np.float32
         assert 0.0 <= image.im.min() and image.im.max() <= 1.0
 
 
@@ -85,8 +85,9 @@ def test_load_image_dataset_reads_the_shipped_ric55_dataset():
     first = images[0]
     assert first.name.endswith(".jpg")
     assert len(first.sha256) == 64
-    # load_image_dataset.m does double(uint8) / 255.
-    assert first.im.dtype == np.float64
+    # load_image_dataset.m does double(uint8) / 255; we store the float32 of the
+    # same value (see test_float32_storage_is_bit_identical_to_double below).
+    assert first.im.dtype == np.float32
     assert 0.0 <= first.im.min() and first.im.max() <= 1.0
     # Coin photographs are roughly square and far larger than the 380-px target.
     rows, cols = first.im.shape
@@ -119,6 +120,40 @@ def test_prepare_and_describe_a_real_coin():
     # Frames are (x, y) = (col, row) in the Laplacian-weight coordinate frame.
     np.testing.assert_allclose(frames[:, 0], prepared.landmarks[:, 1])
     np.testing.assert_allclose(frames[:, 1], prepared.landmarks[:, 0])
+
+
+@pytest.mark.skipif(_mat_path() is None, reason="dataset MAT not present (git lfs pull)")
+def test_float32_storage_is_bit_identical_to_double():
+    """The loader's float32 must give the same result as MATLAB's double.
+
+    prepare_images.m casts to single immediately; the only thing in between is
+    im_cut, which tests for exact inequality. The 256 values k/255 stay distinct
+    in float32, so every downstream array should match bit for bit. Checked on
+    real coins because the claim is about the actual pixel value set.
+    """
+    import h5py
+
+    from diegest.descriptors import compute_descriptors
+    from diegest.landmarks import im_cut
+
+    with h5py.File(_mat_path(), "r") as handle:
+        refs = np.asarray(handle["image_data"]).ravel()
+        raws = [np.asarray(handle[refs[i]]).T for i in range(8)]
+
+    params = PreprocessParams(n_landmarks=60, rad_cut=150.0)
+    kernels = LandmarkKernels(params.length_scale, params.c)
+    for raw in raws:
+        as_double = raw.astype(np.float64) / 255.0
+        as_single = raw.astype(np.float32) / np.float32(255.0)
+        assert im_cut(as_double).shape == im_cut(as_single).shape
+
+        a = prepare_image(as_double, params, kernels)
+        b = prepare_image(as_single, params, kernels)
+        np.testing.assert_array_equal(a.im, b.im)
+        np.testing.assert_array_equal(a.landmarks, b.landmarks)
+        _, da = compute_descriptors(a.im, a.landmarks)
+        _, db = compute_descriptors(b.im, b.landmarks)
+        np.testing.assert_array_equal(da, db)
 
 
 def test_load_image_dataset_rejects_a_non_dataset_file(tmp_path):

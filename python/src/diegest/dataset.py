@@ -7,6 +7,14 @@ JPEGs, one subfolder per die).
 The schema is documented in ``data/README.md``. HDF5 stores MATLAB arrays with
 the dimensions reversed, so every pixel array is transposed on read; MATLAB char
 arrays arrive as ``uint16`` code-point vectors.
+
+MATLAB's loader produces ``double(uint8) / 255``; we produce the ``float32`` of
+the same value. That is not a fidelity compromise: ``prepare_images.m`` casts to
+``single`` as its second statement, and the only thing that happens in between
+is ``im_cut``, which tests pixels for exact inequality. The 256 values ``k/255``
+stay distinct in ``float32``, so ``im_cut`` selects the same rows and columns and
+everything downstream is bit-identical -- while the whole 1,606-image obverse set
+occupies 2.9 GiB in memory instead of 5.7 GiB.
 """
 
 from __future__ import annotations
@@ -29,7 +37,7 @@ _RGB2GRAY = np.array([0.298936021293775, 0.587043074451121, 0.114020904255103])
 class CoinImage:
     """One dataset entry, mirroring the MATLAB ``images`` struct array element."""
 
-    im: np.ndarray  # float64 in [0, 1], shape (rows, cols)
+    im: np.ndarray  # float32 in [0, 1], shape (rows, cols)
     name: str
     folder: str
     group: int
@@ -44,8 +52,9 @@ def _h5_string(handle, ref) -> str:
 def load_image_dataset(mat_path: str | Path) -> list[CoinImage]:
     """MATLAB ``load_image_dataset(mat_path)``.
 
-    Returns the images in stored order with pixels converted to ``double(...) / 255``,
-    exactly as the MATLAB loader does.
+    Returns the images in stored order with pixels converted to ``uint8 / 255``
+    (as ``float32``; see the module docstring on why that is equivalent to the
+    MATLAB loader's ``double``).
     """
     import h5py
 
@@ -84,7 +93,7 @@ def load_image_dataset(mat_path: str | Path) -> list[CoinImage]:
             pixels = pixels.T
             images.append(
                 CoinImage(
-                    im=pixels.astype(np.float64) / 255.0,
+                    im=pixels.astype(np.float32) / np.float32(255.0),
                     name=_h5_string(handle, name_refs[i]),
                     folder=_h5_string(handle, folder_refs[i]),
                     group=int(groups[i]),
@@ -140,7 +149,7 @@ def read_grouped_images(root: str | Path) -> list[CoinImage]:
 
     return [
         CoinImage(
-            im=_to_grayscale(path).astype(np.float64) / 255.0,
+            im=_to_grayscale(path).astype(np.float32) / np.float32(255.0),
             name=path.name,
             folder=folder,
             group=label_of[folder],

@@ -77,6 +77,8 @@ On an Apple M1 Max (10 cores):
 
 The top-level README reports roughly an hour for the MATLAB stage on the obverse set, so the port is about 30× faster on the same hardware — mostly from replacing `get_lms`'s 961-fold kernel loop with two small matrix products (see below) and from vectorising the pairwise descriptor distances.
 
+Peak memory is dominated by holding the decoded dataset: 2.9 GiB for the 1,606 obverses (768 M pixels as `float32`), plus roughly `n_landmarks × 128 × 4` bytes of descriptors per image per worker for the pairwise stage — 250 MB per worker at 300 landmarks and 1,606 images. Use `--workers` to trade throughput for memory.
+
 ## Architecture
 
 | Module | Replaces | Notes |
@@ -270,7 +272,7 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 3. **`BDMatch` is not ported.** `get_proc_and_n_matches.m` can route geometric filtering through Yaron Lipman's bounded-distortion matching instead of the in-house `filter_matches`; `main.m` passes `use_bd_match = false` and `BDMatch.m` is not in the repository, so only the in-house filter exists here. `--sift-layer`, `--thresh` and friends have no effect on that path because it does not exist; a MATLAB run that used it could not be reproduced. (The validated reference evidently did not: agreement reaches 0.973 without it.)
 4. **Dataset revision.** The validation reference was computed on an older revision of the RIC I² 55 images (125 vs the shipped 130), so five images have no counterpart and any re-cropping of the shared ones contributes to the residual disagreement.
 5. **CLAHE tile padding.** The exact border split MATLAB uses to make tile sizes integral and even is undocumented and reconstructed (see above). It agrees exactly for the fixed height of 380; image widths vary, so the tile grid can land one pixel differently.
-6. **Floating-point paths.** MATLAB runs the resize/TV/CLAHE chain in `single`; so do we, but `imresize` accumulates in `float64` before the cast, and BLAS/reduction orders differ. The TV flow's stopping rule is data dependent, so a borderline image can take one iteration more or fewer.
+6. **Floating-point paths.** MATLAB runs the resize/TV/CLAHE chain in `single`; so do we, but `imresize` accumulates in `float64` before the cast, and BLAS/reduction orders differ. The TV flow's stopping rule is data dependent, so a borderline image can take one iteration more or fewer. (The loaders' `float32` rather than `double` storage is *not* one of these: `prepare_images.m` casts to `single` immediately and the intervening `im_cut` only tests for exact inequality, so the result is bit-identical — checked on real coins in `tests/test_integration.py`.)
 7. **Degenerate landmark surfaces.** If `n_landmarks` exceeds the number of pixels with non-zero prior variance (a very large `rad_cut`, or a nearly flat image), the Schur normaliser is zero and the update produces `inf`/`nan`. MATLAB behaves the same way and equally silently; the port does not warn either. Choose `rad_cut` so the region of interest is not degenerate.
 8. **Tie-breaking beyond the argmax.** `matlab_compat.argmax_column_major` restores MATLAB's order for the landmark search, and `numpy.unique`/stable sorts match MATLAB's `unique`/`sortrows` in the matching stage, but exact ties elsewhere (equal descriptor distances, equal quadrant scores) are not guaranteed to resolve identically.
 9. **`im_cut`'s dead threshold.** Reproduced as a no-op for [0, 1] input, which is what both loaders produce. A caller passing 0–255 pixels would get MATLAB's intended near-white flattening; nothing in the pipeline does.
@@ -281,7 +283,7 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 uv run pytest
 ```
 
-146 cases, all fast (under 4 s total) and none requiring MATLAB:
+147 cases, all fast (under 4 s total) and none requiring MATLAB:
 
 * **Kernels** — RBF kernels against their closed forms, the stacked-kernel index layout, and the separability identity against a literal transcription of the MATLAB triple loop.
 * **TV flow** — MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio, iteration-cap, monotonicity and edge-preservation behaviour.
