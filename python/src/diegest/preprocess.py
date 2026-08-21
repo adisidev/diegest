@@ -28,7 +28,7 @@ from .landmarks import LandmarkKernels, get_landmarks, im_cut, im_to_height
 from .matlab_compat import adapthisteq
 from .tv import adapt_tv_denoise
 
-__all__ = ["PreprocessParams", "PreparedImage", "prepare_image"]
+__all__ = ["PreprocessParams", "PreparedImage", "preprocess_image", "prepare_image"]
 
 
 @dataclass(frozen=True)
@@ -54,13 +54,15 @@ class PreparedImage:
     landmarks: np.ndarray     # (n_landmarks, 2) 0-based (row, col) in Laplacian coords
 
 
-def prepare_image(
-    im: np.ndarray, params: PreprocessParams, kernels: LandmarkKernels | None = None
-) -> PreparedImage:
-    """Run the MATLAB preprocessing chain on one image and pick its landmarks."""
-    if kernels is None:
-        kernels = LandmarkKernels(params.length_scale, params.c)
+def preprocess_image(im: np.ndarray, params: PreprocessParams) -> np.ndarray:
+    """The crop/resize/denoise/CLAHE/denoise chain, without landmark selection.
 
+    Split out from :func:`prepare_image` because it depends on none of the
+    landmark parameters: the interactive preview in ``diegest.web`` caches this
+    per image and re-runs only :func:`diegest.landmarks.get_landmarks` when a
+    slider moves. MATLAB's app recomputed everything for every image on each
+    parameter change.
+    """
     work = im_cut(np.asarray(im))
     work = work.astype(np.float32)
     work = im_to_height(work, params.img_height).astype(np.float32)
@@ -71,6 +73,16 @@ def prepare_image(
     # bicubic resizing and the TV flow can overshoot marginally, so clamp first.
     work = adapthisteq(np.clip(work, 0.0, 1.0), clip_limit=params.clip1)
     work = adapt_tv_denoise(work.astype(np.float32), params.tv2)
+    return work.astype(np.float32)
 
+
+def prepare_image(
+    im: np.ndarray, params: PreprocessParams, kernels: LandmarkKernels | None = None
+) -> PreparedImage:
+    """Run the MATLAB preprocessing chain on one image and pick its landmarks."""
+    if kernels is None:
+        kernels = LandmarkKernels(params.length_scale, params.c)
+
+    work = preprocess_image(im, params)
     landmarks = get_landmarks(work, params.n_landmarks, kernels, params.rad_cut)
-    return PreparedImage(im=work.astype(np.float32), landmarks=landmarks)
+    return PreparedImage(im=work, landmarks=landmarks)

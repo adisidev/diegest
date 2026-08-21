@@ -13,8 +13,19 @@ from .kernels import rbf_diag, rbf_mix, stacked_rbf_mixes
 from .landmarks import LandmarkKernels, get_landmarks
 from .matching import filter_matches, prematches_for_descriptors, ubcmatch
 from .pairwise import MatchParams, combine_distances, proc_and_n_matches_row
-from .pipeline import PipelineConfig, PipelineResult, output_name_for, run_pipeline
-from .preprocess import PreparedImage, PreprocessParams, prepare_image
+from .pipeline import (
+    PipelineConfig,
+    PipelineResult,
+    ProgressCallback,
+    output_name_for,
+    run_pipeline,
+)
+from .preprocess import (
+    PreparedImage,
+    PreprocessParams,
+    prepare_image,
+    preprocess_image,
+)
 from .procrustes import procrustes
 from .tv import adapt_tv_denoise, tv_norm
 
@@ -28,6 +39,7 @@ __all__ = [
     "PipelineResult",
     "PreparedImage",
     "PreprocessParams",
+    "ProgressCallback",
     "SiftParams",
     "adapt_tv_denoise",
     "combine_distances",
@@ -39,6 +51,7 @@ __all__ = [
     "output_name_for",
     "prematches_for_descriptors",
     "prepare_image",
+    "preprocess_image",
     "procrustes",
     "rbf_diag",
     "rbf_mix",

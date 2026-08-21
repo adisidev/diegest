@@ -21,6 +21,7 @@ import math
 import os
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -194,9 +195,27 @@ def _progress(done: int, total: int, label: str, start: float) -> None:
     sys.stderr.flush()
 
 
-def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult:
-    """Run the whole dissimilarity pipeline and return the matrices."""
+ProgressCallback = Callable[[str, int, int], None]
+"""``(stage, done, total)``. Stages are ``"load"``, ``"prepare"``, ``"pairs"``."""
+
+
+def run_pipeline(
+    config: PipelineConfig,
+    verbose: bool = True,
+    progress: ProgressCallback | None = None,
+) -> PipelineResult:
+    """Run the whole dissimilarity pipeline and return the matrices.
+
+    ``progress`` is called with ``(stage, done, total)`` on every unit of work, so
+    a caller that is not a terminal -- the web UI's polling endpoint, say -- can
+    track the run without parsing the stderr progress bar. It is called from the
+    driving process, not the workers.
+    """
     seconds: dict[str, float] = {}
+
+    def report(stage: str, done: int, total: int) -> None:
+        if progress is not None:
+            progress(stage, done, total)
 
     t0 = time.monotonic()
     images = load_images(config.data_mat, config.image_dir)
@@ -206,6 +225,7 @@ def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult
     n_images = len(images)
     if verbose:
         print(f"Read {n_images} images.", file=sys.stderr)
+    report("load", n_images, n_images)
 
     dataset_id = config.dataset_id
     if not dataset_id:
@@ -241,6 +261,7 @@ def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult
                 done += 1
                 if verbose:
                     _progress(done, n_images, "landmarks+descriptors", t0)
+                report("prepare", done, n_images)
     else:
         _init_prepare(prep_params, sift_params)
         for i in range(n_images):
@@ -249,6 +270,7 @@ def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult
             descriptors[i] = d
             if verbose:
                 _progress(i + 1, n_images, "landmarks+descriptors", t0)
+            report("prepare", i + 1, n_images)
     seconds["prepare"] = time.monotonic() - t0
 
     # Free the source pixels; only the descriptors matter from here on.
@@ -281,6 +303,7 @@ def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult
                 done_pairs += n_images - i - 1
                 if verbose and total_pairs:
                     _progress(done_pairs, total_pairs, "pairs", t0)
+                report("pairs", done_pairs, total_pairs)
     else:
         _init_pairs(frames_final, descriptors_final, match_params)
         for i in range(n_images):
@@ -290,6 +313,7 @@ def run_pipeline(config: PipelineConfig, verbose: bool = True) -> PipelineResult
             done_pairs += n_images - i - 1
             if verbose and total_pairs:
                 _progress(done_pairs, total_pairs, "pairs", t0)
+            report("pairs", done_pairs, total_pairs)
     seconds["pairs"] = time.monotonic() - t0
 
     distance = combine_distances(proc, n_matches)
