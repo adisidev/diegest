@@ -144,6 +144,20 @@ The web layer calls the same `run_pipeline`, `write_distance_csv` and `write_lab
 
 The App Designer version had `inner_rad` and `outer_rad` fields alongside `rad_cut`, for an annulus-mask variant of the region of interest — keypoints restricted to a ring rather than a disc. That variant is not part of the public pipeline in `matlab/pipeline/` (`get_KWtrace` only implements the single-disc `rad_cut` mask), so it is not reproduced here. Its `Console` panel is replaced by the status line, and its clipboard copy of the output name by the output paths shown on completion.
 
+### Checking the UI in a real browser
+
+`uv run pytest` covers the API but cannot tell you whether a control has been pushed outside the panel or whether the keypoint overlay actually sits on the coin. `scripts/browser_check.py` drives the running page with Playwright and asserts exactly that: nothing inside the control panel escapes the panel's box at any viewport, the overlay's box and aspect ratio track the bitmap (sampled every animation frame through rapid navigation and a slider sweep, so transient states are caught, not just the settled one), the slider and its number box agree with the number of dots actually drawn, and the browser console stays clean.
+
+Playwright is deliberately *not* a project dependency — it would put a browser download in the way of everyone running `uv sync`, for a check that needs a running server anyway:
+
+```sh
+pip install playwright && playwright install chromium
+uv run diegest-web --port 8642 --source ../data/mat/nero_reverse_ric55.mat &
+uv run --with playwright python scripts/browser_check.py --url http://localhost:8642/ --shots /tmp/shots
+```
+
+It exits non-zero and lists every violation. Worth running after any change to `web/static/index.html`: the four layout and state bugs it now guards against all passed the API suite without complaint.
+
 ## Architecture
 
 | Module | Replaces | Notes |
@@ -165,6 +179,7 @@ The App Designer version had `inner_rad` and `outer_rad` fields alongside `rad_c
 | `web/serve.py` | `runStartupFcn` | `diegest-web` console script |
 | `web/static/index.html` | `createComponents` | the whole front end: no build step, no external requests |
 | `scripts/compare_with_matlab.py` | — | parity/quality report against a saved MATLAB matrix |
+| `scripts/browser_check.py` | — | drives the web UI in a browser and asserts it is not visibly broken |
 
 ## Parity notes
 
@@ -356,7 +371,7 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 uv run pytest
 ```
 
-184 cases, all fast (about 5 s total) and none requiring MATLAB or a browser:
+194 cases, all fast (about 5 s total) and none requiring MATLAB or a browser:
 
 * **Kernels** — RBF kernels against their closed forms, the stacked-kernel index layout, and the separability identity against a literal transcription of the MATLAB triple loop.
 * **TV flow** — MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio, iteration-cap, monotonicity and edge-preservation behaviour.
@@ -368,4 +383,4 @@ uv run pytest
 * **Combination and I/O** — the min-max transform's `Inf` handling, monotonicity in each ingredient, the upper-triangular structure the R stage expects, and the CSV/naming contract.
 * **Substitute rejection** (`test_substitutes.py`) — runs `denoise_tv_chambolle`, `equalize_adapthist` and `cv2.resize` side by side with the port and measures how far they diverge, so the reimplementations are justified empirically rather than by assertion.
 * **Integration** — both dataset loaders (the MAT case skips if Git LFS has not been pulled), preprocessing and describing a real coin, and a full driver run on synthetic dies that checks same-die pairs come out closer and the written CSVs round-trip.
-* **Web API** (`test_web.py`, skipped without the `web` extra) — every endpoint through FastAPI's `TestClient` against a synthetic two-die dataset, with no browser automation: the page serves with its controls present, load classifies directories against `.mat` files and reports bad paths, previews honour both sliders and reuse the cached frame, the ROI geometry and the greedy-prefix and determinism properties of the keypoints hold, a full estimation is polled to completion and its CSVs checked against MATLAB's contract, the single-run lock refuses a second start and releases afterwards, and a failing pipeline surfaces in the job record instead of vanishing in the thread.
+* **Web API** (`test_web.py`, skipped without the `web` extra, 44 cases) — every endpoint through FastAPI's `TestClient` against a synthetic two-die dataset, with no browser automation: the page serves with its controls present, load classifies directories against `.mat` files and reports bad paths, previews honour both sliders and reuse the cached frame, the ROI geometry and the greedy-prefix and determinism properties of the keypoints hold, a full estimation is polled to completion and its CSVs checked against MATLAB's contract, the single-run lock refuses a second start and releases afterwards, and a failing pipeline surfaces in the job record instead of vanishing in the thread.
