@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>diegest</title>
+<!-- Inline so the browser never requests /favicon.ico and logs a 404. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23c8ccd4'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2314161a' stroke-width='2'/%3E%3Ccircle cx='11' cy='12' r='2.4' fill='%23ff4d4f'/%3E%3Ccircle cx='20' cy='13' r='2.4' fill='%23ff4d4f'/%3E%3Ccircle cx='15' cy='21' r='2.4' fill='%23ff4d4f'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #14161a;
@@ -35,6 +37,10 @@
   fieldset {
     border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; padding: 12px 12px 14px;
     background: var(--panel-2);
+    /* Fieldsets default to min-inline-size: min-content, so one long unbreakable
+       string (a die folder name like 55;001_55;030_55;050_...) would otherwise
+       stretch the whole box past the panel and push its controls off-screen. */
+    min-width: 0;
   }
   legend { padding: 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink-dim); }
   label { display: block; font-size: 12px; color: var(--ink-dim); margin-bottom: 4px; }
@@ -69,10 +75,12 @@
   #imgname { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #timing { margin-left: auto; font-size: 11px; color: var(--ink-dim); font-family: var(--mono); white-space: nowrap; }
   #canvas-wrap {
-    flex: 1; display: grid; place-items: center; padding: 18px; min-height: 0; overflow: auto;
+    flex: 1; display: grid; place-items: center; padding: 18px; min-height: 0; overflow: hidden;
   }
+  /* #view is sized in JS to the exact fitted box; the <img> fills it and the
+     <svg> is inset:0 over it, so the overlay tracks the bitmap at any scale. */
   #view { position: relative; line-height: 0; }
-  #view img { display: block; image-rendering: auto; max-width: 100%; }
+  #view img { display: block; width: 100%; height: 100%; image-rendering: auto; }
   #view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   #empty { color: var(--ink-dim); text-align: center; max-width: 460px; }
   #empty code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
@@ -85,8 +93,14 @@
   .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
   #outputs { font-family: var(--mono); font-size: 11px; color: var(--ok); word-break: break-all; }
   #outputs div { margin-top: 4px; }
-  .kv { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-dim); }
-  .kv span:last-child { font-family: var(--mono); color: var(--ink); }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink-dim); }
+  .kv span:first-child { flex: 0 0 auto; }
+  /* Die folder names are long and unbreakable; truncate rather than overflow.
+     The full value is on the element's title attribute. */
+  .kv span:last-child {
+    font-family: var(--mono); color: var(--ink);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
 </style>
 </head>
 <body>
@@ -159,7 +173,7 @@
     <div id="imgname">&mdash;</div>
     <div id="timing"></div>
   </div>
-  <div id="canvas-wrap">
+  <div id="canvas-wrap" data-testid="canvas-wrap">
     <div id="empty">
       Enter a path to a directory of per-die subfolders of <code>.jpg</code> files,
       or to a schema <code>.mat</code> dataset, then press <strong>Load</strong>.
@@ -186,11 +200,18 @@ const ui = {
   status: $("status"), outputs: $("outputs"),
   counter: $("counter"), imgname: $("imgname"), timing: $("timing"),
   empty: $("empty"), view: $("view"), frame: $("frame"), overlay: $("overlay"),
+  wrap: $("canvas-wrap"),
 };
 
-const state = { index: 0, nImages: 0, loaded: false, running: false, seq: 0 };
+const state = {
+  index: 0, nImages: 0, loaded: false, running: false, seq: 0,
+  frameW: 0, frameH: 0,   // natural size of the frame currently drawn
+};
 let previewTimer = null;
 let pollTimer = null;
+
+// Cap upscaling: past this the preprocessed 380-px frame is just blurry.
+const MAX_ZOOM = 2.5;
 
 function setStatus(text, kind) {
   ui.status.textContent = text;
@@ -251,9 +272,36 @@ async function refreshPreview() {
   }
 }
 
+/* Size #view to the largest box that fits the stage at the frame's aspect
+   ratio. The <img> fills #view and the <svg> is inset over it, so overlay and
+   bitmap stay locked together at any zoom or window size. Returns the scale so
+   the keypoint dots can be drawn at a constant on-screen size. */
+function fitView() {
+  if (!state.frameW || !state.frameH) return 1;
+  const box = ui.wrap.getBoundingClientRect();
+  const style = getComputedStyle(ui.wrap);
+  const availW = box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const availH = box.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  if (availW <= 0 || availH <= 0) return 1;
+  const scale = Math.min(availW / state.frameW, availH / state.frameH, MAX_ZOOM);
+  ui.view.style.width = `${Math.max(1, Math.round(state.frameW * scale))}px`;
+  ui.view.style.height = `${Math.max(1, Math.round(state.frameH * scale))}px`;
+  return scale;
+}
+
 function draw(data) {
   ui.empty.hidden = true;
   ui.view.hidden = false;
+
+  // Size the box before the new bitmap arrives. Without this the <img> keeps
+  // the previous frame's dimensions until the PNG decodes, while the SVG
+  // viewBox has already switched to the new one -- so every navigation between
+  // frames of different widths flashed a stretched overlay.
+  state.frameW = data.width;
+  state.frameH = data.height;
+  ui.frame.width = data.width;
+  ui.frame.height = data.height;
+  const scale = fitView();
 
   // The generation token changes on every dataset load, so switching datasets
   // reloads the frame instead of reusing the previous one at the same index.
@@ -262,7 +310,9 @@ function draw(data) {
 
   ui.counter.textContent = `${data.index + 1} / ${data.n_images}`;
   ui.imgname.textContent = data.name;
+  ui.imgname.title = data.name;
   ui.folder.textContent = data.folder || "—";
+  ui.folder.title = data.folder || "";
   ui.group.textContent = data.group;
   ui.timing.textContent =
     `${data.n_landmarks} keypoints · ${data.width}×${data.height} px · ${data.landmark_ms} ms`;
@@ -272,6 +322,9 @@ function draw(data) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
 
   // Region-of-interest circle: what rad_cut keeps.
+  // Everything below is in image units, which the viewBox scales to the
+  // displayed box -- so divide by the scale to keep a constant on-screen size.
+  const px = 1 / scale;
   const roi = data.roi;
   if (roi && roi.radius > 0) {
     const circle = document.createElementNS(SVGNS, "circle");
@@ -280,22 +333,23 @@ function draw(data) {
     circle.setAttribute("r", roi.radius);
     circle.setAttribute("fill", "none");
     circle.setAttribute("stroke", "#6ea8fe");
-    circle.setAttribute("stroke-width", "1.4");
-    circle.setAttribute("stroke-dasharray", "6 4");
+    circle.setAttribute("stroke-width", 1.4 * px);
+    circle.setAttribute("stroke-dasharray", `${6 * px} ${4 * px}`);
     circle.setAttribute("opacity", "0.9");
     svg.appendChild(circle);
   }
 
   // Keypoints. One path of tiny circles keeps the DOM light at 400 points.
+  const r = Math.min(Math.max(2.2 * px, 0.7), 3.5);
   const dots = document.createElementNS(SVGNS, "path");
   let d = "";
   for (const [x, y] of data.keypoints) {
-    d += `M ${x - 2.1} ${y} a 2.1 2.1 0 1 0 4.2 0 a 2.1 2.1 0 1 0 -4.2 0 `;
+    d += `M ${x - r} ${y} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 `;
   }
   dots.setAttribute("d", d);
   dots.setAttribute("fill", "#ff4d4f");
   dots.setAttribute("stroke", "#1a0000");
-  dots.setAttribute("stroke-width", "0.4");
+  dots.setAttribute("stroke-width", 0.4 * px);
   svg.appendChild(dots);
 
   if (roi && roi.degenerate) {
@@ -454,14 +508,25 @@ async function runEstimation() {
   bindSlider(ui.nlm, ui.nlmNum, schedulePreview);
   bindSlider(ui.rad, ui.radNum, schedulePreview);
 
+  // Re-fit on resize: the frame scales to whatever room the stage has.
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (state.loaded) refreshPreview(); }, 120);
+  });
+
   const current = await api("/api/state");
-  if (current.dataset.loaded) {
-    ui.source.value = current.dataset.source;
-    applyDataset(current.dataset);
-  } else {
-    applyDataset(current.dataset);
+  if (current.dataset.loaded) ui.source.value = current.dataset.source;
+  applyDataset(current.dataset);
+
+  // Restore the estimation panel across a reload. Previously only a *running*
+  // job was picked up, so refreshing after a run finished silently discarded
+  // the result and its output paths.
+  if (current.job.status !== "idle") {
+    if (current.job.output_dir) ui.outdir.value = current.job.output_dir;
+    renderJob(current.job);
+    if (current.job.status === "running") startPolling();
   }
-  if (current.job.status === "running") { renderJob(current.job); startPolling(); }
 })();
 </script>
 </body>
