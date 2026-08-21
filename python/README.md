@@ -67,7 +67,15 @@ Rscript diegest_cluster.R \
 
 ### Runtime
 
-The full 130-image, 300-landmark `nero_reverse_ric55` dataset takes **6.4 s** wall clock on an Apple M1 Max (10 cores): 0.3 s to load, 4.1 s for preprocessing + landmarking + descriptors, 1.8 s for the 8,385 pairs. The MATLAB stage is reported at roughly an hour for the 1,606-image obverse set; the Python port's O(n²) stage costs about 0.2 ms per pair per core, so that set lands in a few minutes.
+On an Apple M1 Max (10 cores):
+
+| Dataset | Images | Pairs | Load | Prepare + describe | Pairs | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `nero_reverse_ric55`, 190 landmarks | 130 | 8,385 | 0.3 s | 2.0 s | 1.3 s | **3.7 s** |
+| `nero_reverse_ric55`, 300 landmarks | 130 | 8,385 | 0.3 s | 4.1 s | 1.8 s | **6.4 s** |
+| `nero_obverse`, 300 landmarks | 1,606 | 1,288,815 | 3.3 s | 21.1 s | 88.9 s | **113 s** |
+
+The top-level README reports roughly an hour for the MATLAB stage on the obverse set, so the port is about 30× faster on the same hardware — mostly from replacing `get_lms`'s 961-fold kernel loop with two small matrix products (see below) and from vectorising the pairwise descriptor distances.
 
 ## Architecture
 
@@ -232,6 +240,27 @@ Reading `thresh` as a distance ratio rather than a squared-distance ratio (1.3 �
 
 At `n_landmarks = 300`, `rad_cut = 150` the two matrices agree far less closely — Pearson 0.628, Spearman 0.662, same-die Spearman 0.867 — simply because 300 keypoints on a much tighter region of interest is a different feature set from the reference's. The *quality* is if anything better than the reference's: AUC 0.922 vs 0.897, separation 0.196, and only 59 `Inf` pairs instead of 880. Runtime 6.4 s. Die-discrimination power is thus at least matched across the whole parameter range tested (AUC stayed in 0.88–0.96 over every configuration swept), while entry-by-entry agreement peaks where the settings coincide.
 
+### Cross-check on the 1,606 Nero obverses
+
+A second saved MATLAB matrix (`nero_obverses_300.csv`, 1,660 images) gives an independent check at 100× the pair count. Its filename records 300 keypoints; `rad_cut` is again unrecorded and sweeps best at 90. On the 1,447 shared images and 1,046,181 shared pairs:
+
+| | Python | MATLAB |
+| --- | --- | --- |
+| Pearson r, all pairs | **0.747** | |
+| Spearman ρ, all pairs | **0.789** | |
+| Spearman ρ, same-die pairs only | **0.801** | |
+| AUC of distance as a same-die classifier | **0.9155** | **0.8920** |
+| mean within-die / between-die distance | 0.320 / 0.527 | 0.386 / 0.541 |
+| within/between separation | **0.207** | 0.154 |
+
+This is a weaker reference than the RIC I² 55 one and agrees less closely, for a reason visible in the numbers: it contains just **12** `Inf` pairs in 1.38 million, i.e. essentially every image pair kept at least three matches. No `rad_cut` reproduces that under `main.m`'s current `thresh = 1.3`; loosening the ratio test to 1.1 does (9 `Inf`, and agreement rises to 0.817), which suggests the obverse matrix was produced by an earlier vintage of the matching stage — its filename convention differs from the reverse reference's too. Even so, the port separates dies *better* than the reference here (AUC 0.916 vs 0.892, separation 0.207 vs 0.154).
+
+Runtime for the full obverse set: **113 s** wall clock (3.3 s load, 21.1 s preprocessing + landmarking + descriptors, 88.9 s for 1,288,815 pairs) against the roughly one hour the top-level README reports for the MATLAB stage.
+
+### End-to-end through the R clustering stage
+
+The port's output was also run through `R/clustering/diegest_cluster.R` unmodified, which is the real test of the CSV contract: the script read both files, symmetrised the matrix, fitted the gamma mixtures, ran the chaperones MCMC, and produced a SALSO point estimate and an NMI against the folder grouping without any adaptation.
+
 ## Known differences from MATLAB
 
 Exact equality is impossible and was never the goal. The gaps, roughly in order of how much they move the numbers:
@@ -252,4 +281,15 @@ Exact equality is impossible and was never the goal. The gaps, roughly in order 
 uv run pytest
 ```
 
-122 cases covering the deterministic numerics: RBF kernels against their closed forms and the separability identity against a literal transcription of the MATLAB loop; MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio and iteration-cap behaviour; `imresize` exactness on affine images and its antialiasing; CLAHE clipping, mapping monotonicity and fixed-range semantics; column-major argmax tie-breaking; landmark selection against the transcribed MATLAB loop, plus region-of-interest and spread properties; Procrustes on identical, similarity-transformed, reflected and degenerate configurations, and its divergence from `scipy.spatial.procrustes`; the ratio test's squared-distance semantics and strictness; the geometric filter's displacement bound, opportunistic tightening and per-quadrant direction voting on synthetic correspondences; the min-max combination's `Inf` handling and monotonicity; and the CSV/naming contract with the R stage.
+146 cases, all fast (under 4 s total) and none requiring MATLAB:
+
+* **Kernels** — RBF kernels against their closed forms, the stacked-kernel index layout, and the separability identity against a literal transcription of the MATLAB triple loop.
+* **TV flow** — MATLAB `gradient`/`divergence` conventions, `tv_norm`'s exact expression, and the flow's target-ratio, iteration-cap, monotonicity and edge-preservation behaviour.
+* **MATLAB primitives** — `imresize` exactness on affine images and its antialiasing, CLAHE clipping and pixel-count conservation, mapping monotonicity, fixed-range semantics, the 380-row tile padding, and column-major argmax tie-breaking.
+* **Landmarks** — `im_cut`'s row/column masks, `im_to_width`'s aspect handling, the region-of-interest geometry, and the greedy selection checked keypoint-for-keypoint against the transcribed MATLAB loop.
+* **Descriptors** — the VLFeat→OpenCV size, layer and frame-ordering mapping (including an arithmetic check that layer 3 is the level VLFeat itself would pick), the 0–255 descriptor range, border keypoints, and translation equivariance.
+* **Matching** — the ratio test's squared-distance semantics and strictness, the strongest-claimant de-duplication and its output ordering, and the geometric filter's displacement bound, opportunistic tightening and per-quadrant direction voting on synthetic correspondences.
+* **Procrustes** — identical, similarity-transformed, reflected, two-point and degenerate constant configurations, and the divergence from `scipy.spatial.procrustes`.
+* **Combination and I/O** — the min-max transform's `Inf` handling, monotonicity in each ingredient, the upper-triangular structure the R stage expects, and the CSV/naming contract.
+* **Substitute rejection** (`test_substitutes.py`) — runs `denoise_tv_chambolle`, `equalize_adapthist` and `cv2.resize` side by side with the port and measures how far they diverge, so the reimplementations are justified empirically rather than by assertion.
+* **Integration** — both dataset loaders (the MAT case skips if Git LFS has not been pulled), preprocessing and describing a real coin, and a full driver run on synthetic dies that checks same-die pairs come out closer and the written CSVs round-trip.
