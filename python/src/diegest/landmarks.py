@@ -142,6 +142,9 @@ def get_landmarks(
     with 1-based indices; the ordering of the landmarks (greedy selection order)
     is identical.
     """
+    if n_landmarks < 1:
+        return np.empty((0, 2), dtype=np.intp)
+
     c = kernels.c
     side = 2 * c + 1
     im = np.asarray(im, dtype=np.float64)
