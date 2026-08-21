@@ -11,7 +11,6 @@ arrays arrive as ``uint16`` code-point vectors.
 
 from __future__ import annotations
 
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -159,8 +158,3 @@ def load_images(
     if image_dir:
         return read_grouped_images(image_dir)
     raise ValueError("Set either a dataset MAT file or a grouped image directory.")
-
-
-def normalise_name(name: str) -> str:
-    """Unicode-normalise a filename for cross-platform comparison."""
-    return unicodedata.normalize("NFC", name)

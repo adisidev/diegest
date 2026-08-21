@@ -14,12 +14,12 @@ see [Citing](#citing)).
 
 The pipeline has two stages:
 
-1. **MATLAB — image dissimilarities** (`matlab/`). Each image is scaled,
-   denoised (total variation + CLAHE), and landmarked with Gaussian-process
-   keypoints; SIFT descriptors at those keypoints are matched and geometrically
-   filtered between every pair of coins, yielding a Procrustes-based
-   dissimilarity and a match count per pair. These are combined into a single
-   normalized distance matrix.
+1. **Image dissimilarities** (`matlab/`, or `python/` — same algorithm, no
+   MATLAB needed). Each image is scaled, denoised (total variation + CLAHE), and
+   landmarked with Gaussian-process keypoints; SIFT descriptors at those
+   keypoints are matched and geometrically filtered between every pair of coins,
+   yielding a Procrustes-based dissimilarity and a match count per pair. These
+   are combined into a single normalized distance matrix.
 2. **R — Bayesian microclustering** (`R/`). The distance matrix is clustered
    with a chaperones MCMC sampler over die partitions; a posterior
    co-clustering matrix is summarized to a point estimate with SALSO. When
@@ -31,6 +31,7 @@ The pipeline has two stages:
 | --- | --- |
 | `matlab/pipeline/` | Dissimilarity pipeline (GP keypoints → SIFT → Procrustes) |
 | `matlab/data/` | Dataset exporter, schema validator, and loader |
+| `python/` | Python port of the dissimilarity pipeline (no MATLAB required) |
 | `R/clustering/` | Bayesian distance microclustering and SALSO summary |
 | `config/` | Clustering hyperparameters |
 | `data/mat/` | Nero denarii grayscale datasets (Git LFS) |
@@ -39,9 +40,14 @@ The pipeline has two stages:
 
 ## Requirements
 
+For stage 1 you need *either* MATLAB or Python, not both:
+
 - **MATLAB** (developed with R2021b) with the Image Processing, Statistics and
   Machine Learning, and Parallel Computing toolboxes, plus
   [VLFeat 0.9.21](https://www.vlfeat.org) (run its `vl_setup` before the driver).
+- **or Python 3.11+** with [uv](https://docs.astral.sh/uv/): `cd python && uv sync`.
+  See [`python/README.md`](python/README.md) for usage, parity notes, and the
+  validation against a MATLAB reference matrix.
 - **R** with `aricode`, `beepr`, `bmixture`, `cluster`, `cowplot`, `ggplot2`,
   `gtools`, `hms`, `import`, `msm`, `mvtnorm`, `optimx`, `plyr`, `readr`,
   `reshape2`, `rootSolve`, `salso`, `Rtsne`, `viridis`, and `viridisLite`.
@@ -82,6 +88,16 @@ setenv('DIEGEST_OUTPUT_DIR', fullfile(pwd, 'results/matlab'))
 setenv('DIEGEST_N_LANDMARKS', '300')   % keypoints per image, see below
 setenv('DIEGEST_RAD_CUT', '150')       % radial crop in pixels, see below
 run('matlab/pipeline/main.m')
+```
+
+Or with the Python port, which honours the same environment variables and
+writes the same filenames:
+
+```sh
+cd python && uv sync
+uv run diegest \
+  --data-mat ../data/mat/my_coins.mat --dataset-id my_coins \
+  --n-landmarks 300 --rad-cut 150 --output-dir ../results/python
 ```
 
 This writes a square distance CSV and a `_labels.csv` ordering table to the
