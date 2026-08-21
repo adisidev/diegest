@@ -105,9 +105,19 @@ microclustering = function(D, mcmc.params = mcmc.param.list(),
 		p = rbeta(1, u.p, v.p)
 	}
 	else {
-		r = tail(init.chain$r, n=1)
-		p = tail(init.chain$p, n=1)
-		clusts     <- tail(init.chain$clusts, n=1)[1,1:npts]
+		# Prefer the saved end-of-chunk state; fall back to the last recorded
+		# sample for checkpoints written before that state was saved. The
+		# fallback cannot work for a chunk that was entirely burn-in, since
+		# such a chunk records no samples.
+		if (!is.null(init.chain$final_clusts)) {
+			r = init.chain$final_r
+			p = init.chain$final_p
+			clusts     <- init.chain$final_clusts
+		} else {
+			r = tail(init.chain$r, n=1)
+			p = tail(init.chain$p, n=1)
+			clusts     <- tail(init.chain$clusts, n=1)[1,1:npts]
+		}
 		clustsizes <- numeric(npts)
 		temp = plyr::count(clusts)
 		for (i in 1:nrow(temp)) {
@@ -138,7 +148,6 @@ microclustering = function(D, mcmc.params = mcmc.param.list(),
 	cummulative_iteration_time <- 0
 
 	for(i in 1:niter){
-		iteration_start_time <- Sys.time()
 		# Sample r
 		temp = sample.r(r, eta.r, sig.r, p, clustsizes, sdev.proposal.r)
 		r = temp$r
@@ -168,14 +177,16 @@ microclustering = function(D, mcmc.params = mcmc.param.list(),
 			j = j + 1
 		}
 
-		iteration_end_time <- Sys.time()
-		iteration_time <- as.numeric(iteration_end_time - iteration_start_time)
-		cummulative_iteration_time <- cummulative_iteration_time + iteration_time
-		average_iteration_time <- cummulative_iteration_time / i
-		remaining_iterations <- niter - i
-		eta <- remaining_iterations * average_iteration_time
-
-		cat("Iteration: ", i, "/", niter, " ETA: ", format_time(eta), " \n")
+		# Progress every 2000 iterations rather than every iteration: two
+		# Sys.time() calls plus a cat() per iteration cost roughly as much as
+		# the sampling itself on small matrices, and the ETA is estimated from
+		# elapsed wall time over the whole run rather than accumulated per
+		# iteration timings.
+		if (i %% 2000 == 0 || i == niter) {
+			el <- as.numeric(difftime(Sys.time(), start_time, units="secs"))
+			eta <- (niter - i) * el / i
+			cat("Iteration: ", i, "/", niter, " ETA: ", format_time(eta), " \n")
+		}
 	}
 
 	# append results to existing chain if necessary
@@ -197,13 +208,26 @@ microclustering = function(D, mcmc.params = mcmc.param.list(),
 	  res$niter = niter
 	}
 
-	# Create co-clustering matrix
-	adj=matrix(0, nrow=npts, ncol=npts)
-	for (i in 1:res$nsamp) {
-		adj = adj + adj_matrix(res$clusts[i,])
+	# Final chain state, so the next chunk can carry on from exactly where this
+	# one stopped. Needed because a chunk that is entirely burn-in records no
+	# samples at all, leaving nothing in res$clusts to resume from.
+	res$final_clusts = clusts
+	res$final_r = r
+	res$final_p = p
+
+	# Create co-clustering matrix (only if we have samples). A chunk that lies
+	# wholly within the burn-in phase has nsamp == 0, and `1:0` counts *down*
+	# in R, so an unguarded loop would index row 1 of a zero-row matrix.
+	if (res$nsamp > 0) {
+		adj=matrix(0, nrow=npts, ncol=npts)
+		for (i in 1:res$nsamp) {
+			adj = adj + adj_matrix(res$clusts[i,])
+		}
+		adj = adj/res$nsamp
+		res$S = adj
+	} else {
+		res$S = NULL
 	}
-	adj = adj/res$nsamp
-	res$S = adj
 	return(res)
 }
 
@@ -363,48 +387,54 @@ sample.zi.chaperone.alg.dbg <- function(D, logD, #sims, dataI, dataJ,
 	    clusts[i] = -1
 
 	    K_minus_i = which(sz > 0)
-	    zeta_i  = numeric(length(K_minus_i))
-	    gamma_i = numeric(length(K_minus_i))
+
+	    # --- Grouped per-cluster sums via collapse::fsum ------------------------
+	    # The two candidate branches below both need, for every non-empty cluster
+	    # t, the sums sum(D[i, clusts==t]) and sum(logD[i, clusts==t]). Computing
+	    # them one cluster at a time is O(K*n) work per candidate; fsum gets all
+	    # of them in a single O(n) grouped pass.
+	    #
+	    # The trick: point i was just given the sentinel label -1 above, so it is
+	    # the sole member of group -1. fsum returns groups in ascending order, so
+	    # -1 sorts first and [-1] drops it -- removing i's self-distance, which
+	    # must not enter any cluster sum. What remains are exactly the distinct
+	    # non-sentinel labels in ascending order, i.e. K_minus_i = which(sz > 0),
+	    # so sumD_K[j] corresponds to cluster K_minus_i[j].
+	    sumD_K    = collapse::fsum(D[i, ],    clusts)[-1]
+	    sumLogD_K = collapse::fsum(logD[i, ], clusts)[-1]
+
+	    # Vectorised repulsion term: term_k[j] is cluster K_minus_i[j]'s
+	    # contribution to Log(L_ik2). Summing once and subtracting the candidate's
+	    # own term is equivalent to the "skip t == candidate" loop it replaces.
+	    szk    = sz[K_minus_i]
+	    zeta_k = zeta + delta2 * szk
+	    term_k = lgamma(zeta_k) - lgamma(zeta) + zeta * log(gamma) -
+	             zeta_k * log(gamma + sumD_K) +
+	             (delta2 - 1) * sumLogD_K - szk * lgamma(delta2)
+	    total_L2 = sum(term_k)
+	    pos_of = match(candidate_clusts, K_minus_i)   # candidate position within K_minus_i
 
 	    # calculate logprobs here
 	    logprobs = numeric(2)
 	    for (count in 1:2) {
-	      c_current = (clusts == candidate_clusts[count])
-	      if (sz[candidate_clusts[count]] > 0) { # likelihood has both Lik1 and Lik2
+	      cc = candidate_clusts[count]
+	      if (sz[cc] > 0) { # likelihood has both Lik1 and Lik2
 	        # prior component
-	        prior_prob = log(sz[candidate_clusts[count]] + 1) + log(p) + log(sz[candidate_clusts[count]] - 1 + r) - log(sz[candidate_clusts[count]])
+	        prior_prob = log(sz[cc] + 1) + log(p) + log(sz[cc] - 1 + r) - log(sz[cc])
 	        # Calculate Log(L_ik1)
-	        alpha_ik = alpha + delta1 * sz[candidate_clusts[count]]
-	        beta_ik  = beta + sum(D[i, c_current])
-	        sum_log_D = sum(logD[i, c_current])
-	        log_L_ik1 = lgamma(alpha_ik) - lgamma(alpha) + alpha * log(beta) - alpha_ik * log(beta_ik) + (delta1-1) * sum_log_D - sz[candidate_clusts[count]] * lgamma(delta1)
-	        # Calculate Log(L_ik2)
-	        log_L_ik2 = 0
-	        for (t in K_minus_i) {
-	          if (t == candidate_clusts[count]) {next}
-	          c_t = (clusts == t)
-	          zeta_i[t]  = zeta + delta2 * sz[t]
-	          gamma_i[t] = gamma + sum(D[i, c_t])
-	          sum_log_D = sum(logD[i, c_t])
-	          log_L_ik2 = log_L_ik2 + lgamma(zeta_i[t]) - lgamma(zeta) + zeta * log(gamma) - zeta_i[t] * log(gamma_i[t]) + (delta2 - 1) * sum_log_D - sz[t] * lgamma(delta2)
-	        }
-
-	      }
-	      else { # likelihood has only L_ik2
+	        alpha_ik = alpha + delta1 * sz[cc]
+	        beta_ik  = beta + sumD_K[pos_of[count]]
+	        sum_log_D = sumLogD_K[pos_of[count]]
+	        log_L_ik1 = lgamma(alpha_ik) - lgamma(alpha) + alpha * log(beta) - alpha_ik * log(beta_ik) + (delta1-1) * sum_log_D - sz[cc] * lgamma(delta1)
+	        # Calculate Log(L_ik2), excluding the candidate's own term
+	        log_L_ik2 = total_L2 - term_k[pos_of[count]]
+	      } else { # likelihood has only L_ik2 (candidate is empty, so not in K_minus_i)
 	        # prior component
 	        prior_prob = log(length(K_minus_i) + 1) + r * log(1 - p)
 	        # L_ik1 not included
 	        log_L_ik1 = 0
-	        # Calculate Log(L_ik2)
-	        log_L_ik2 = 0
-	        for (t in K_minus_i) {
-	          if (t == candidate_clusts[count]) {next}
-	          c_t = (clusts == t)
-	          zeta_i[t]  = zeta + delta2 * sz[t]
-	          gamma_i[t] = gamma + sum(D[i, c_t])
-	          sum_log_D = sum(logD[i, c_t])
-	          log_L_ik2 = log_L_ik2 + lgamma(zeta_i[t]) - lgamma(zeta) + zeta * log(gamma) - zeta_i[t] * log(gamma_i[t]) + (delta2 - 1) * sum_log_D - sz[t] * lgamma(delta2)
-	        }
+	        # Calculate Log(L_ik2) over all of K_minus_i
+	        log_L_ik2 = total_L2
 	      }
 	      logprobs[count] = prior_prob + log_L_ik1 + log_L_ik2
 	    }

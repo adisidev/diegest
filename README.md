@@ -44,9 +44,10 @@ The pipeline has two stages:
   Machine Learning, and Parallel Computing toolboxes, plus
   [VLFeat 0.9.21](https://www.vlfeat.org) (run its `vl_setup` before the driver).
   The same requirements cover the optional GUI in `matlab/app/`, which wraps step 2 below and adds an interactive keypoint preview; see `matlab/app/README.md`.
-- **R** with `aricode`, `beepr`, `bmixture`, `cluster`, `cowplot`, `ggplot2`,
-  `gtools`, `hms`, `import`, `msm`, `mvtnorm`, `optimx`, `plyr`, `readr`,
-  `reshape2`, `rootSolve`, `salso`, `Rtsne`, `viridis`, and `viridisLite`.
+- **R** with `aricode`, `beepr`, `bmixture`, `cluster`, `collapse`, `cowplot`,
+  `ggplot2`, `gtools`, `hms`, `import`, `msm`, `mvtnorm`, `optimx`, `plyr`,
+  `readr`, `reshape2`, `rootSolve`, `salso`, `Rtsne`, `viridis`, and
+  `viridisLite`.
 - Optionally **Python 3** with `numpy<2`, `pillow`, and `hdf5storage` to build
   datasets on machines without MATLAB.
 
@@ -139,9 +140,7 @@ validate_image_dataset('data/mat/nero_obverse.mat', 1606, 303)
 
 ## Runtime
 
-On an Apple M1 Max (32 GB RAM): roughly 1 hour for the obverse dissimilarity
-matrix (~1,600 images) and 3 hours for its microclustering. Runtime scales
-quadratically in the number of images and depends on cores and MCMC settings.
+On an Apple M1 Max (32 GB RAM): roughly 1 hour for the obverse dissimilarity matrix (~1,600 images) and about 1.5 hours for its microclustering at 750,000 iterations (the 125-image RIC I² 55 reverses take about 35 minutes at the same iteration count). Runtime scales quadratically in the number of images and depends on cores and MCMC settings.
 
 ## Related software
 
