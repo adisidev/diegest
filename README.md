@@ -92,9 +92,12 @@ output directory. Two parameters are dataset-dependent and worth tuning:
 `DIEGEST_N_LANDMARKS` (number of GP keypoints; pick the largest value that does
 not start placing keypoints in flat, uninformative regions — 300 was used for
 the Nero obverses) and `DIEGEST_RAD_CUT` (radius removing the edge/legend
-region after scaling to height 380). All other parameters (TV weights 0.8/0.7,
-CLAHE clip 0.001, RBF length scale 5, match ratio 1.3, filter fraction 0.2,
-rotation limit π/3) are the pipeline defaults described in the paper.
+region after scaling to height 380). In our tests the two faces preferred
+different settings: reverse types did best with `DIEGEST_N_LANDMARKS=190` and
+`DIEGEST_RAD_CUT=50`, obverses with 300 and 75–150. All other parameters (TV
+weights 0.8/0.7, CLAHE clip 0.001, RBF length scale 5, match ratio 1.3, filter
+fraction 0.2, rotation limit π/3) are the pipeline defaults described in the
+paper.
 
 **3. Cluster into dies** (R, from `R/clustering` because of relative
 `source()` calls):
@@ -109,8 +112,52 @@ Rscript diegest_cluster.R "../../results/matlab/DISTANCE.csv" \
 The hyperparameter file sets the expected cluster-size prior (mean 5, variance
 15), maximum cluster size 25, and 750,000 MCMC iterations (half burn-in,
 thinning 10). Outputs include diagnostic plots, checkpoints, and a final
-`_prediction.csv` with the estimated die partition; NMI against the folder
-grouping is printed when available.
+`_prediction.csv` with the estimated die partition; the estimator used, the
+number of clusters found, and NMI against the folder grouping are printed when
+available.
+
+The shipped 750,000 is a starting value, not a recommendation — size it for
+your dataset as described next.
+
+## Choosing the iteration count
+
+The sampler proposes **one pair of coins per iteration**, so how well a chain
+has mixed depends on how many iterations it has run *relative to the number of
+pairs*, `n(n-1)/2`. A fixed iteration count therefore means very different
+things at different dataset sizes: 750,000 iterations is more than 90 passes
+over a 125-image set and barely half a pass over a 1,600-image one. Budget a
+few multiples of `n(n-1)/2` and check the diagnostics rather than reusing one
+number.
+
+Measured plateaus on our test datasets — the earliest point from which NMI
+stops moving (within 0.005) and the posterior cluster count stops both drifting
+and shifting, and stays that way for every longer cutoff:
+
+| Dataset | Images clustered | Pairs | Iterations to plateau | Coverage |
+| --- | ---: | ---: | ---: | ---: |
+| Reverse, RIC I² 57 | 112 | 6,216 | 20,000 | 3.2× |
+| Reverse, RIC I² 55 | 125 | 7,750 | 25,000 | 3.2× |
+| Reverse, RIC I² 62 | 243 | 29,403 | 500,000 | 17× |
+| Reverse, RIC I² 60 | 532 | 141,246 | 500,000 | 3.5× |
+| Reverse, RIC I² 53 | 586 | 171,405 | 250,000 | 1.5× |
+| Obverse | ~1,600 | ~1.29 M | 1,000,000 | 0.8× |
+
+Plateaus landed between roughly 1× and 20× coverage, most of them in the low
+single digits. The practical consequence is that the same fixed budget is
+wasteful at one end and insufficient at the other: 750,000 iterations is around
+30× more than the small reverse types need, and short of what the obverses do.
+
+**Longer chains past the plateau buy stability, not accuracy.** Beyond it the
+between-seed spread in NMI keeps shrinking while the mean stops improving, so
+extra iterations make a run more reproducible rather than more correct. Spend
+them when you need a stable answer, not a better one.
+
+**Report the cluster count and per-die sensitivity alongside NMI.** NMI is
+weakly sensitive to over-segmentation — it penalises splitting a die far more
+gently than merging two — so a partition with far too many clusters can still
+post a high NMI. The cluster count, and how much of each true die lands in one
+predicted cluster, are what actually reveal it. The driver prints the count
+next to the NMI for this reason.
 
 ## Included data: Nero denarii
 
@@ -140,7 +187,7 @@ validate_image_dataset('data/mat/nero_obverse.mat', 1606, 303)
 
 ## Runtime
 
-On an Apple M1 Max (32 GB RAM): roughly 1 hour for the obverse dissimilarity matrix (~1,600 images) and about 1.5 hours for its microclustering at 750,000 iterations (the 125-image RIC I² 55 reverses take about 35 minutes at the same iteration count). Runtime scales quadratically in the number of images and depends on cores and MCMC settings.
+On an Apple M1 Max (32 GB RAM): roughly 1 hour for the obverse dissimilarity matrix (~1,600 images), then about 2 hours to cluster it at the 1,000,000 iterations it needs. The small reverse types are minutes rather than hours at their own budgets — RIC I² 55 reaches its plateau at 25,000 iterations in about two minutes end to end, prior fitting included. Dissimilarity time scales quadratically in the number of images; clustering time scales with the iteration count you choose, which is itself set by the pair count (see [Choosing the iteration count](#choosing-the-iteration-count)). Both depend on cores and MCMC settings.
 
 ## Related software
 
